@@ -1,123 +1,173 @@
-
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>RAVEN | Streetwear</title>
-    <meta name="description" content="Discover RAVEN premium streetwear hoodies.">
+<title>RAVEN | Premium Hoodies & Streetwear in Egypt</title>
 
-    <link rel="icon" href="assets/favicon.png">
-    <link rel="stylesheet" href="style.css">
+<meta name="description" content="Shop RAVEN Egypt for premium hoodies and streetwear. Discover exclusive hoodie collections, modern designs, and stylish street fashion. Own your style.">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="keywords" content="RAVEN, RAVEN Egypt, RAVEN Hoodies, رافين, هوديز رافين, هوديز مصر, streetwear Egypt, premium hoodies, hoodies online Egypt">
+
+<meta name="author" content="RAVEN">
+<meta name="robots" content="index, follow">
+<meta name="googlebot" content="index, follow">
+
+<link rel="canonical" href="https://raven-murex.vercel.app/">
+
+<!-- Open Graph -->
+<meta property="og:title" content="RAVEN | Premium Streetwear">
+<meta property="og:description" content="Discover premium hoodies and streetwear by RAVEN Egypt. Built for the bold. Designed for the streets.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raven-murex.vercel.app/">
+<meta property="og:site_name" content="RAVEN">
+<meta property="og:locale" content="en_EG">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RAVEN | Premium Streetwear">
+<meta name="twitter:description" content="Shop premium hoodies and streetwear from RAVEN Egypt.">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" href="assets/favicon.png">
+
+<!-- Theme -->
+<meta name="theme-color" content="#080808">
+
+<!-- CSS -->
+<link rel="stylesheet" href="style.css">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 </head>
 
 <body>
 
-    <!-- NAVBAR -->
-    <nav class="navbar">
-        <a href="index.html" class="logo">RAVEN<span>.</span></a>
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="/" class="logo" aria-label="RAVEN Home">
+        RAVEN<span>.</span>
+    </a>
 
-        <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#products">Collection</a>
-            <a href="#sale">Sale</a>
-        </div>
+    <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#products">Collection</a>
+        <a href="#sale">Sale</a>
+    </div>
 
-        <a href="cart.html" class="cart-btn">
-            BAG <span id="cartCount">0</span>
-        </a>
-    </nav>
+    <a href="cart.html" class="cart-btn" aria-label="Shopping Bag">
+        BAG <span id="cartCount">0</span>
+    </a>
+</nav>
 
-    <!-- HERO -->
-    <section class="hero" id="home">
+<!-- HERO -->
+<section class="hero" id="home">
 
-        <div class="hero-overlay"></div>
+    <div class="hero-overlay"></div>
 
-        <div class="hero-content">
-            <p class="hero-subtitle">WELCOME TO RAVEN</p>
+    <div class="hero-content">
+        <p class="hero-subtitle">WELCOME TO RAVEN EGYPT</p>
 
-            <h1>OWN YOUR<br> <span>STYLE.</span></h1>
+        <h1>
+            OWN YOUR<br>
+            <span>STYLE.</span>
+        </h1>
 
-            <p class="hero-description">
-                Built for the bold. Designed for the streets.
-                Discover your next statement piece.
-            </p>
-
-            <a href="#products" class="hero-btn">
-                EXPLORE COLLECTION
-                <span>↗</span>
-            </a>
-        </div>
-
-        <div class="hero-bottom">
-            <span>PREMIUM STREETWEAR</span>
-            <span>EST. RAVEN</span>
-        </div>
-
-    </section>
-
-    <!-- PRODUCTS -->
-    <section class="products-section" id="products">
-
-        <div class="section-heading">
-            <div>
-                <p class="section-subtitle">OUR COLLECTION</p>
-                <h2>Latest <span>Drop.</span></h2>
-            </div>
-
-            <p class="section-description">
-                Premium essentials made to stand out.
-            </p>
-        </div>
-
-        <div class="products-grid" id="productsGrid">
-            <div class="loading">LOADING COLLECTION...</div>
-        </div>
-
-    </section>
-
-    <!-- SALE -->
-    <section class="sale-section" id="sale">
-
-        <div class="sale-heading">
-            <p>DON'T MISS OUT</p>
-            <h2>SALE <span>UP TO 50%</span></h2>
-            <p>Discover exclusive deals on selected pieces.</p>
-        </div>
-
-        <div class="products-grid" id="saleGrid">
-            <div class="loading">LOADING SALE...</div>
-        </div>
-
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-
-        <a href="#" class="logo">RAVEN<span>.</span></a>
-
-        <p>BUILT FOR THE BOLD.</p>
-
-        <div class="footer-links">
-            <a href="#home">Home</a>
-            <a href="#products">Collection</a>
-            <a href="#sale">Sale</a>
-        </div>
-
-        <p class="copyright">
-            © 2026 RAVEN. ALL RIGHTS RESERVED.
+        <p class="hero-description">
+            Built for the bold. Designed for the streets.
+            Discover premium hoodies and your next statement piece.
         </p>
 
-    </footer>
+        <a href="#products" class="hero-btn">
+            EXPLORE COLLECTION
+            <span>↗</span>
+        </a>
+    </div>
 
-    <!-- SUPABASE -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <div class="hero-bottom">
+        <span>PREMIUM STREETWEAR</span>
+        <span>RAVEN EGYPT</span>
+    </div>
 
-    <script src="app.js"></script>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+
+    <div class="section-heading">
+        <div>
+            <p class="section-subtitle">RAVEN COLLECTION</p>
+            <h2>Latest <span>Drop.</span></h2>
+        </div>
+
+        <p class="section-description">
+            Premium hoodie essentials made to stand out.
+        </p>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+        <div class="loading">
+            LOADING COLLECTION...
+        </div>
+    </div>
+
+</section>
+
+<!-- SALE -->
+<section class="sale-section" id="sale">
+
+    <div class="sale-heading">
+        <p>DON'T MISS OUT</p>
+
+        <h2>
+            SALE <span>UP TO 50%</span>
+        </h2>
+
+        <p>
+            Discover exclusive deals on selected RAVEN hoodies.
+        </p>
+    </div>
+
+    <div class="products-grid" id="saleGrid">
+        <div class="loading">
+            LOADING SALE...
+        </div>
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <a href="/" class="logo" aria-label="RAVEN Home">
+        RAVEN<span>.</span>
+    </a>
+
+    <p>BUILT FOR THE BOLD.</p>
+
+    <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#products">Collection</a>
+        <a href="#sale">Sale</a>
+    </div>
+
+    <p class="copyright">
+        © 2026 RAVEN EGYPT. ALL RIGHTS RESERVED.
+    </p>
+
+</footer>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- MAIN SCRIPT -->
+<script src="app.js"></script>
 
 </body>
 </html>
