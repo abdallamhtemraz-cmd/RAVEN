@@ -1,8 +1,16 @@
+/* =====================================
+   RAVEN ADMIN | SETTINGS + IMAGE UPLOAD
+===================================== */
 
-/* RAVEN ADMIN | WEBSITE SETTINGS */
+const SETTINGS_ID = 1;
+const STORAGE_BUCKET = "raven-assets";
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const heroImageUrl = document.getElementById("heroImageUrl");
 const brandLogoUrl = document.getElementById("brandLogoUrl");
+
+const heroImageFile = document.getElementById("heroImageFile");
+const brandLogoFile = document.getElementById("brandLogoFile");
 
 const heroImagePreview = document.getElementById("heroImagePreview");
 const brandLogoPreview = document.getElementById("brandLogoPreview");
@@ -13,72 +21,170 @@ const logoPreviewMessage = document.getElementById("logoPreviewMessage");
 const saveSettingsBtn = document.getElementById("saveSettingsBtn");
 const settingsMessage = document.getElementById("settingsMessage");
 
-const SETTINGS_ID = 1;
+const ALLOWED_TYPES = [
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+];
 
-// عرض رسالة
-function showSettingsMessage(message, success = true) {
-    settingsMessage.textContent = message;
-    settingsMessage.style.color = success ? "#9be7b1" : "#ff7777";
-}
+/* =====================================
+   SHOW IMAGE PREVIEW
+===================================== */
 
-// معاينة صورة الخلفية
-function previewHeroImage(url) {
-    const imageUrl = url.trim();
-
-    if (!imageUrl) {
-        heroImagePreview.style.display = "none";
-        heroPreviewMessage.textContent = "لم يتم تحديد صورة.";
+function showImagePreview(input, preview, message, url) {
+    if (!url) {
+        preview.style.display = "none";
+        message.textContent = "لم يتم تحديد صورة.";
+        message.style.display = "block";
         return;
     }
 
-    heroImagePreview.style.display = "block";
-    heroPreviewMessage.textContent = "جاري تحميل الصورة...";
-
-    heroImagePreview.onload = function() {
-        heroPreviewMessage.textContent = "تم تحميل الصورة بنجاح.";
-    };
-
-    heroImagePreview.onerror = function() {
-        heroImagePreview.style.display = "none";
-        heroPreviewMessage.textContent = "تعذر تحميل الصورة. تأكد من الرابط.";
-    };
-
-    heroImagePreview.src = imageUrl;
+    preview.src = url;
+    preview.style.display = "block";
+    message.style.display = "none";
 }
 
-// معاينة اللوجو
-function previewBrandLogo(url) {
-    const imageUrl = url.trim();
+function updatePreviewFromUrl(input, preview, message) {
+    showImagePreview(
+        input,
+        preview,
+        message,
+        input.value.trim()
+    );
+}
 
-    if (!imageUrl) {
-        brandLogoPreview.style.display = "none";
-        logoPreviewMessage.textContent = "لم يتم تحديد لوجو.";
+/* =====================================
+   URL INPUT PREVIEWS
+===================================== */
+
+heroImageUrl.addEventListener("input", () => {
+    updatePreviewFromUrl(
+        heroImageUrl,
+        heroImagePreview,
+        heroPreviewMessage
+    );
+});
+
+brandLogoUrl.addEventListener("input", () => {
+    updatePreviewFromUrl(
+        brandLogoUrl,
+        brandLogoPreview,
+        logoPreviewMessage
+    );
+});
+
+/* =====================================
+   LOCAL FILE PREVIEWS
+===================================== */
+
+heroImageFile.addEventListener("change", () => {
+    const file = heroImageFile.files[0];
+
+    if (!file) return;
+
+    if (!validateImage(file)) {
+        heroImageFile.value = "";
         return;
     }
 
-    brandLogoPreview.style.display = "block";
-    logoPreviewMessage.textContent = "جاري تحميل اللوجو...";
+    const localUrl = URL.createObjectURL(file);
 
-    brandLogoPreview.onload = function() {
-        logoPreviewMessage.textContent = "تم تحميل اللوجو بنجاح.";
-    };
+    showImagePreview(
+        heroImageUrl,
+        heroImagePreview,
+        heroPreviewMessage,
+        localUrl
+    );
+});
 
-    brandLogoPreview.onerror = function() {
-        brandLogoPreview.style.display = "none";
-        logoPreviewMessage.textContent = "تعذر تحميل اللوجو. تأكد من الرابط.";
-    };
+brandLogoFile.addEventListener("change", () => {
+    const file = brandLogoFile.files[0];
 
-    brandLogoPreview.src = imageUrl;
+    if (!file) return;
+
+    if (!validateImage(file)) {
+        brandLogoFile.value = "";
+        return;
+    }
+
+    const localUrl = URL.createObjectURL(file);
+
+    showImagePreview(
+        brandLogoUrl,
+        brandLogoPreview,
+        logoPreviewMessage,
+        localUrl
+    );
+});
+
+/* =====================================
+   VALIDATE IMAGE
+===================================== */
+
+function validateImage(file) {
+    if (!ALLOWED_TYPES.includes(file.type)) {
+        settingsMessage.textContent =
+            "نوع الصورة غير مسموح. استخدم PNG أو JPG أو WEBP.";
+
+        settingsMessage.style.color = "#ff4d4d";
+
+        return false;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        settingsMessage.textContent =
+            "حجم الصورة أكبر من 5MB.";
+
+        settingsMessage.style.color = "#ff4d4d";
+
+        return false;
+    }
+
+    settingsMessage.textContent = "";
+
+    return true;
 }
 
-// التحقق من صلاحيات الأدمن
-async function verifySettingsAdmin() {
-    const {
-        data: { session },
-        error
-    } = await db.auth.getSession();
+/* =====================================
+   UPLOAD IMAGE TO SUPABASE STORAGE
+===================================== */
 
-    if (error || !session) {
+async function uploadImage(file, folder) {
+    if (!file) return null;
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const fileName =
+        `${folder}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+    const { data, error } = await db.storage
+        .from(STORAGE_BUCKET)
+        .upload(fileName, file, {
+            cacheControl: "3600",
+            contentType: file.type,
+            upsert: false
+        });
+
+    if (error) {
+        throw error;
+    }
+
+    const { data: publicUrlData } = db.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(data.path);
+
+    return publicUrlData.publicUrl;
+}
+
+/* =====================================
+   CHECK ADMIN
+===================================== */
+
+async function checkSettingsAdmin() {
+    const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
         window.location.href = "login.html";
         return false;
     }
@@ -87,28 +193,39 @@ async function verifySettingsAdmin() {
         await db.rpc("is_admin");
 
     if (adminError || !isAdmin) {
-        await db.auth.signOut();
-        window.location.href = "login.html";
+        alert("ليس لديك صلاحية دخول صفحة الإعدادات.");
+
+        window.location.href = "dashboard.html";
+
         return false;
     }
 
     return true;
 }
 
-// تحميل الإعدادات الحالية
-async function loadWebsiteSettings() {
-    showSettingsMessage("جاري تحميل الإعدادات...");
+/* =====================================
+   LOAD SETTINGS
+===================================== */
+
+async function loadSettings() {
+    const allowed = await checkSettingsAdmin();
+
+    if (!allowed) return;
 
     const { data, error } = await db
         .from("site_settings")
-        .select("hero_image_url, brand_logo_url")
+        .select("*")
         .eq("id", SETTINGS_ID)
         .maybeSingle();
 
     if (error) {
-        console.error("Load Settings Error:", error);
+        settingsMessage.textContent =
+            "حدث خطأ أثناء تحميل الإعدادات.";
 
-        showSettingsMessage("تعذر تحميل إعدادات الموقع.", false);
+        settingsMessage.style.color = "#ff4d4d";
+
+        console.error(error);
+
         return;
     }
 
@@ -116,95 +233,123 @@ async function loadWebsiteSettings() {
         heroImageUrl.value = data.hero_image_url || "";
         brandLogoUrl.value = data.brand_logo_url || "";
 
-        previewHeroImage(heroImageUrl.value);
-        previewBrandLogo(brandLogoUrl.value);
-    }
-
-    showSettingsMessage("تم تحميل إعدادات الموقع.");
-}
-
-// التحقق من روابط الصور
-function isValidImageUrl(value) {
-    if (!value.trim()) return true;
-
-    try {
-        const url = new URL(value);
-
-        return url.protocol === "https:" || url.protocol === "http:";
-    } catch {
-        return false;
-    }
-}
-
-// حفظ الإعدادات
-async function saveWebsiteSettings() {
-    const heroUrl = heroImageUrl.value.trim();
-    const logoUrl = brandLogoUrl.value.trim();
-
-    if (!isValidImageUrl(heroUrl)) {
-        showSettingsMessage("رابط صورة الخلفية غير صحيح.", false);
-        return;
-    }
-
-    if (!isValidImageUrl(logoUrl)) {
-        showSettingsMessage("رابط اللوجو غير صحيح.", false);
-        return;
-    }
-
-    saveSettingsBtn.disabled = true;
-    saveSettingsBtn.textContent = "جاري الحفظ...";
-
-    const settingsData = {
-        id: SETTINGS_ID,
-        hero_image_url: heroUrl,
-        brand_logo_url: logoUrl,
-        updated_at: new Date().toISOString()
-    };
-
-    const { error } = await db
-        .from("site_settings")
-        .upsert(settingsData, { onConflict: "id" });
-
-    saveSettingsBtn.disabled = false;
-    saveSettingsBtn.textContent = "حفظ إعدادات الموقع";
-
-    if (error) {
-        console.error("Save Settings Error:", error);
-
-        showSettingsMessage(
-            "تعذر حفظ الإعدادات. راجع صلاحيات Supabase.",
-            false
+        updatePreviewFromUrl(
+            heroImageUrl,
+            heroImagePreview,
+            heroPreviewMessage
         );
 
-        return;
+        updatePreviewFromUrl(
+            brandLogoUrl,
+            brandLogoPreview,
+            logoPreviewMessage
+        );
     }
-
-    showSettingsMessage("تم حفظ إعدادات الموقع بنجاح!");
 }
 
-// معاينة مباشرة عند كتابة الرابط
-heroImageUrl.addEventListener("input", function() {
-    previewHeroImage(this.value);
-});
+/* =====================================
+   SAVE SETTINGS + UPLOAD
+===================================== */
 
-brandLogoUrl.addEventListener("input", function() {
-    previewBrandLogo(this.value);
-});
+saveSettingsBtn.addEventListener("click", async () => {
+    saveSettingsBtn.disabled = true;
 
-// زر الحفظ
-saveSettingsBtn.addEventListener("click", saveWebsiteSettings);
+    settingsMessage.textContent = "جاري حفظ الإعدادات...";
+    settingsMessage.style.color = "#aaa";
 
-// تسجيل الخروج
-document.getElementById("logoutBtn").addEventListener("click", async function() {
-    await db.auth.signOut();
-    window.location.href = "login.html";
-});
+    try {
+        const allowed = await checkSettingsAdmin();
 
-// تشغيل الصفحة
-(async function initSettings() {
-    const isAdmin = await verifySettingsAdmin();
+        if (!allowed) return;
 
-    if (isAdmin) {
-        await loadWebsiteSettings();
+        let finalHeroImageUrl = heroImageUrl.value.trim();
+        let finalBrandLogoUrl = brandLogoUrl.value.trim();
+
+        const heroFile = heroImageFile.files[0];
+        const logoFile = brandLogoFile.files[0];
+
+        /* Upload Hero Image */
+
+        if (heroFile) {
+            if (!validateImage(heroFile)) {
+                throw new Error("يرجى اختيار صورة خلفية صحيحة.");
+            }
+
+            finalHeroImageUrl = await uploadImage(
+                heroFile,
+                "hero"
+            );
+
+            heroImageUrl.value = finalHeroImageUrl;
+        }
+
+        /* Upload Brand Logo */
+
+        if (logoFile) {
+            if (!validateImage(logoFile)) {
+                throw new Error("يرجى اختيار لوجو صحيح.");
+            }
+
+            finalBrandLogoUrl = await uploadImage(
+                logoFile,
+                "logo"
+            );
+
+            brandLogoUrl.value = finalBrandLogoUrl;
+        }
+
+        /* Save Database */
+
+        const { error } = await db
+            .from("site_settings")
+            .upsert({
+                id: SETTINGS_ID,
+                hero_image_url: finalHeroImageUrl || null,
+                brand_logo_url: finalBrandLogoUrl || null,
+                updated_at: new Date().toISOString()
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        /* Update Previews */
+
+        updatePreviewFromUrl(
+            heroImageUrl,
+            heroImagePreview,
+            heroPreviewMessage
+        );
+
+        updatePreviewFromUrl(
+            brandLogoUrl,
+            brandLogoPreview,
+            logoPreviewMessage
+        );
+
+        heroImageFile.value = "";
+        brandLogoFile.value = "";
+
+        settingsMessage.textContent =
+            "تم حفظ إعدادات الموقع بنجاح.";
+
+        settingsMessage.style.color = "#4ade80";
+
+    } catch (error) {
+        console.error("RAVEN Settings Error:", error);
+
+        settingsMessage.textContent =
+            error.message || "حدث خطأ أثناء حفظ الإعدادات.";
+
+        settingsMessage.style.color = "#ff4d4d";
+
+    } finally {
+        saveSettingsBtn.disabled = false;
     }
-})();
+});
+
+/* =====================================
+   INITIALIZE
+===================================== */
+
+loadSettings();
