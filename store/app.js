@@ -250,8 +250,9 @@ function createProductCard(product) {
     button.textContent = "ADD TO CART";
 
     button.onclick = () => {
-        addToCart(product);
-    };
+    animateProductToBag(image, product);
+    addToCart(product);
+};
 
     info.appendChild(button);
 
@@ -429,3 +430,88 @@ document.addEventListener("DOMContentLoaded", () => {
         loadHeroImage();
     }
 }); 
+// =====================================
+// RAVEN | FLY TO BAG ANIMATION
+// =====================================
+
+function animateProductToBag(productImage, product) {
+    const bag =
+        document.querySelector(".cart-btn") ||
+        document.querySelector("#cartButton") ||
+        document.querySelector(".bag") ||
+        document.querySelector(".nav-cart") ||
+        document.querySelector(".cart-icon");
+
+    if (!bag || !productImage) {
+        console.warn("RAVEN animation: BAG element not found.");
+        return;
+    }
+
+    const imageRect = productImage.getBoundingClientRect();
+    const bagRect = bag.getBoundingClientRect();
+
+    const flyingImage = productImage.cloneNode(true);
+
+    flyingImage.style.position = "fixed";
+    flyingImage.style.left = imageRect.left + "px";
+    flyingImage.style.top = imageRect.top + "px";
+    flyingImage.style.width = imageRect.width + "px";
+    flyingImage.style.height = imageRect.height + "px";
+    flyingImage.style.objectFit = "cover";
+    flyingImage.style.borderRadius = "8px";
+    flyingImage.style.zIndex = "999999";
+    flyingImage.style.pointerEvents = "none";
+    flyingImage.style.margin = "0";
+    flyingImage.style.transition =
+        "all 0.75s cubic-bezier(0.55, 0, 0.25, 1)";
+
+    document.body.appendChild(flyingImage);
+
+    const targetX =
+        bagRect.left + bagRect.width / 2 - imageRect.width / 2;
+
+    const targetY =
+        bagRect.top + bagRect.height / 2 - imageRect.height / 2;
+
+    flyingImage.animate(
+        [
+            {
+                left: imageRect.left + "px",
+                top: imageRect.top + "px",
+                width: imageRect.width + "px",
+                height: imageRect.height + "px",
+                opacity: 1,
+                transform: "rotate(0deg)"
+            },
+            {
+                left: targetX + "px",
+                top: targetY + "px",
+                width: "25px",
+                height: "25px",
+                opacity: 0.3,
+                transform: "rotate(15deg)"
+            }
+        ],
+        {
+            duration: 750,
+            easing: "cubic-bezier(0.55, 0, 0.25, 1)",
+            fill: "forwards"
+        }
+    );
+
+    setTimeout(() => {
+        flyingImage.remove();
+
+        bag.animate(
+            [
+                { transform: "scale(1)" },
+                { transform: "scale(1.2)" },
+                { transform: "scale(1)" }
+            ],
+            {
+                duration: 300,
+                easing: "ease-out"
+            }
+        );
+    }, 750);
+}
