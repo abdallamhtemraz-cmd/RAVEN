@@ -79,8 +79,43 @@ function renderCheckout() {
         info.className = "checkout-item-info";
 
         const name = document.createElement("h3");
+        name.textContent = `${item.name} × ${item.quantity}`;
 
-        name.textContent = `${item.name} (SIZE: ${item.size || "N/A"}) × ${item.quantity}`;
+        const sizeLabel = document.createElement("label");
+        sizeLabel.textContent = "SIZE: ";
+        sizeLabel.style.display = "block";
+        sizeLabel.style.marginTop = "8px";
+
+        const sizeSelect = document.createElement("select");
+        sizeSelect.setAttribute("aria-label", `Choose size for ${item.name}`);
+        sizeSelect.style.padding = "8px";
+        sizeSelect.style.background = "#111";
+        sizeSelect.style.color = "#fff";
+        sizeSelect.style.border = "1px solid #444";
+        sizeSelect.style.borderRadius = "6px";
+
+        const sizePlaceholder = document.createElement("option");
+        sizePlaceholder.value = "";
+        sizePlaceholder.textContent = "Choose size";
+        sizeSelect.appendChild(sizePlaceholder);
+
+        ["S", "M", "L"].forEach(size => {
+            const option = document.createElement("option");
+            option.value = size;
+            option.textContent = size;
+            sizeSelect.appendChild(option);
+        });
+
+        sizeSelect.value = ["S", "M", "L"].includes(item.size) ? item.size : "";
+        sizeSelect.addEventListener("change", () => {
+            item.size = sizeSelect.value || null;
+            saveCart(checkoutCart);
+            updatePlaceOrderButton();
+            const checkoutMessage = document.getElementById("checkoutMessage");
+            if (checkoutMessage) checkoutMessage.textContent = "";
+        });
+
+        sizeLabel.appendChild(sizeSelect);
 
         const price = document.createElement("p");
 
@@ -88,6 +123,7 @@ function renderCheckout() {
             `${(checkoutItemPrice(item) * item.quantity).toFixed(2)} EGP`;
 
         info.appendChild(name);
+        info.appendChild(sizeLabel);
         info.appendChild(price);
 
         row.appendChild(image);
@@ -104,6 +140,17 @@ function renderCheckout() {
 
     document.getElementById("checkoutTotal").textContent =
         `${checkoutTotalValue().toFixed(2)} EGP`;
+}
+
+// =====================================
+// SIZE VALIDATION / SUBMIT BUTTON
+// =====================================
+
+function updatePlaceOrderButton() {
+    const button = document.getElementById("placeOrderBtn");
+    if (!button) return;
+    button.disabled = checkoutCart.length === 0 ||
+        checkoutCart.some(item => !["S", "M", "L"].includes(item.size));
 }
 
 // =====================================
@@ -171,6 +218,14 @@ function validateCheckout() {
 
         message.style.color = "#ff6666";
 
+        return false;
+    }
+
+    if (checkoutCart.some(item => !["S", "M", "L"].includes(item.size))) {
+        message.textContent =
+            "Please choose a size (S, M, or L) for every item.";
+
+        message.style.color = "#ff6666";
         return false;
     }
 
@@ -331,6 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCartCount();
 
     renderCheckout();
+    updatePlaceOrderButton();
 
     const checkoutForm = document.getElementById("checkoutForm");
 
