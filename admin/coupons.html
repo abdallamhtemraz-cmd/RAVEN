@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | إدارة الكوبونات</title>
+
+    <link rel="stylesheet" href="admin.css">
+    <link rel="icon" href="../store/assets/favicon.png">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <h1>RAVEN</h1>
+                <span>ADMIN PANEL</span>
+            </div>
+
+            <nav>
+                <a href="dashboard.html">الرئيسية</a>
+                <a href="products.html">المنتجات</a>
+                <a href="orders.html">الطلبات</a>
+                <a href="coupons.html" class="active">الكوبونات</a>
+                <a href="settings.html">إعدادات الموقع</a>
+            </nav>
+
+            <button id="logoutBtn" class="logout-btn">
+                تسجيل الخروج
+            </button>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>إدارة الكوبونات</h2>
+                    <p>إنشاء وإدارة أكواد الخصم لعملاء RAVEN</p>
+                </div>
+
+                <div class="admin-badge">ADMIN</div>
+            </header>
+
+            <!-- COUPON FORM -->
+
+            <section class="coupon-form-card">
+
+                <h2>إنشاء كوبون جديد</h2>
+
+                <form id="couponForm">
+
+                    <input type="hidden" id="couponId">
+
+                    <div class="coupon-form-grid">
+
+                        <div class="form-group">
+                            <label>كود الكوبون</label>
+
+                            <input
+                                type="text"
+                                id="couponCode"
+                                placeholder="RAVEN20"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>نسبة الخصم %</label>
+
+                            <input
+                                type="number"
+                                id="couponDiscount"
+                                min="1"
+                                max="100"
+                                placeholder="20"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>نوع الكوبون</label>
+
+                            <select id="couponType" required>
+
+                                <option value="single">
+                                    استخدام مرة واحدة لشخص واحد
+                                </option>
+
+                                <option value="reusable">
+                                    متاح للجميع - مرة واحدة لكل شخص
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>تاريخ انتهاء الكوبون (اختياري)</label>
+
+                            <input
+                                type="datetime-local"
+                                id="couponExpiry"
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        إنشاء الكوبون
+                    </button>
+
+                    <p id="couponMessage"></p>
+
+                </form>
+
+            </section>
+
+            <!-- COUPONS LIST -->
+
+            <section class="coupons-list-section">
+
+                <div class="section-heading">
+                    <h2>الكوبونات الحالية</h2>
+
+                    <span id="couponsCount">0 كوبون</span>
+                </div>
+
+                <div id="couponsContainer">
+                    <p class="loading-message">
+                        جاري تحميل الكوبونات...
+                    </p>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin.js"></script>
+    <script src="coupons.js"></script>
+
+</body>
+</html>
