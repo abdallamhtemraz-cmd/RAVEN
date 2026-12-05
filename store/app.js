@@ -1,4 +1,3 @@
-
 /* =====================================
    RAVEN STORE | SUPABASE CONNECTION
 ===================================== */
@@ -42,6 +41,122 @@ function updateCartCount() {
     if (element) {
         element.textContent = count;
     }
+}
+
+// =====================================
+// PREMIUM TOAST NOTIFICATION
+// =====================================
+
+function showCartToast(productName) {
+    let toast = document.getElementById("ravenCartToast");
+
+    // Create toast if it doesn't exist
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "ravenCartToast";
+
+        toast.innerHTML = `
+            <span class="raven-toast-icon">✓</span>
+            <div class="raven-toast-content">
+                <strong>ADDED TO BAG</strong>
+                <span class="raven-toast-message"></span>
+            </div>
+        `;
+
+        document.body.appendChild(toast);
+
+        const style = document.createElement("style");
+
+        style.textContent = `
+            #ravenCartToast {
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translate(-50%, 20px);
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                min-width: 260px;
+                max-width: calc(100% - 40px);
+                padding: 16px 20px;
+                background: rgba(12, 12, 12, 0.96);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 12px;
+                color: #fff;
+                font-family: 'Montserrat', sans-serif;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+                opacity: 0;
+                visibility: hidden;
+                z-index: 99999;
+                transition:
+                    opacity 0.3s ease,
+                    transform 0.3s ease,
+                    visibility 0.3s ease;
+                pointer-events: none;
+            }
+
+            #ravenCartToast.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translate(-50%, 0);
+            }
+
+            .raven-toast-icon {
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                border-radius: 50%;
+                background: #fff;
+                color: #080808;
+                font-size: 16px;
+                font-weight: 800;
+            }
+
+            .raven-toast-content {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .raven-toast-content strong {
+                font-size: 11px;
+                letter-spacing: 1.5px;
+                font-weight: 800;
+            }
+
+            .raven-toast-message {
+                font-size: 12px;
+                color: #a8a8a8;
+                font-weight: 400;
+            }
+
+            @media (max-width: 480px) {
+                #ravenCartToast {
+                    bottom: 20px;
+                    min-width: 230px;
+                    padding: 14px 16px;
+                }
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+    const message = toast.querySelector(".raven-toast-message");
+
+    message.textContent = `${productName} added to your bag`;
+
+    // Reset hide timer
+    clearTimeout(window.ravenToastTimer);
+
+    toast.classList.add("show");
+
+    window.ravenToastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2000);
 }
 
 // =====================================
@@ -172,7 +287,8 @@ function addToCart(product) {
 
     saveCart(cart);
 
-    alert("Product added to your bag!");
+    // Show elegant notification
+    showCartToast(product.name);
 }
 
 // =====================================
