@@ -148,54 +148,14 @@ async function loadProductDetails() {
 
         information.appendChild(description);
 
-        const sizeLabel = document.createElement("label");
-        sizeLabel.textContent = "SELECT SIZE";
-        sizeLabel.style.display = "block";
-        sizeLabel.style.margin = "18px 0 8px";
-        sizeLabel.style.fontWeight = "700";
-
-        const sizeSelect = document.createElement("select");
-        sizeSelect.id = "productSize";
-        sizeSelect.style.width = "100%";
-        sizeSelect.style.padding = "12px";
-        sizeSelect.style.background = "#111";
-        sizeSelect.style.color = "#fff";
-        sizeSelect.style.border = "1px solid #444";
-        sizeSelect.style.borderRadius = "8px";
-
-        const placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = "Choose S / M / L";
-        placeholder.selected = true;
-        sizeSelect.appendChild(placeholder);
-
-        const availableSizes = Array.isArray(product.sizes) && product.sizes.length
-            ? product.sizes
-            : ["S", "M", "L"];
-
-        availableSizes.forEach(size => {
-            const option = document.createElement("option");
-            option.value = size;
-            option.textContent = size;
-            sizeSelect.appendChild(option);
-        });
-
-        information.appendChild(sizeLabel);
-        information.appendChild(sizeSelect);
-
         const addButton = document.createElement("button");
 
         addButton.className = "details-add-cart";
         addButton.textContent = "ADD TO CART";
 
         addButton.onclick = () => {
-            const selectedSize = sizeSelect.value;
-            if (!selectedSize) {
-                alert("Please select a size (S, M, or L).");
-                sizeSelect.focus();
-                return;
-            }
-            addToCart(product, selectedSize);
+            addToCart(product);
+            animateProductToBag(mainImage, product);
         };
 
         information.appendChild(addButton);
