@@ -1,0 +1,162 @@
+
+/* RAVEN PRODUCT DETAILS */
+
+.product-page {
+    padding: 130px 7% 100px;
+    min-height: 100vh;
+}
+
+.back-link {
+    display: inline-block;
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 45px;
+    transition: 0.3s;
+}
+
+.back-link:hover {
+    color: white;
+    transform: translateX(-5px);
+}
+
+.product-details {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 70px;
+    align-items: start;
+}
+
+.product-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.main-product-image {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #151515;
+    animation: fadeUp 0.7s ease;
+}
+
+.gallery-thumbnails {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.gallery-thumb {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    cursor: pointer;
+    border: 1px solid #222;
+    opacity: 0.6;
+    transition: 0.3s;
+}
+
+.gallery-thumb:hover,
+.gallery-thumb.active {
+    opacity: 1;
+    border-color: white;
+}
+
+.product-information {
+    position: sticky;
+    top: 120px;
+    animation: heroEnter 0.8s ease;
+}
+
+.product-tag {
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+}
+
+.product-information h1 {
+    font-size: clamp(30px, 4vw, 55px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 25px;
+}
+
+.details-price {
+    font-size: 20px;
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+.details-old-price {
+    font-size: 16px;
+    color: #666;
+    text-decoration: line-through;
+    margin-right: 15px;
+}
+
+.details-discount {
+    display: inline-block;
+    background: white;
+    color: black;
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.product-description {
+    color: #888;
+    font-size: 13px;
+    line-height: 2;
+    margin-bottom: 35px;
+    white-space: pre-wrap;
+}
+
+.details-add-cart {
+    width: 100%;
+    padding: 20px;
+    border: none;
+    background: white;
+    color: black;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: 0.4s;
+}
+
+.details-add-cart:hover {
+    background: #aaa;
+    transform: translateY(-3px);
+}
+
+.product-note {
+    color: #666;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 25px;
+    text-align: center;
+}
+
+.product-loading {
+    color: #888;
+    letter-spacing: 3px;
+    padding: 80px 0;
+}
+
+@media (max-width: 800px) {
+    .product-details {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .product-information {
+        position: static;
+    }
+
+    .product-page {
+        padding: 110px 5% 70px;
+    }
+}
