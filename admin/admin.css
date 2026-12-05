@@ -789,3 +789,114 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ==========================================
+   RAVEN ADMIN | WEBSITE SETTINGS
+========================================== */
+
+.settings-card {
+    margin-bottom: 25px;
+}
+
+.settings-description {
+    color: #a1a1aa;
+    font-size: 14px;
+    margin: 10px 0 22px;
+    line-height: 1.8;
+}
+
+.settings-card .form-group {
+    margin-bottom: 20px;
+}
+
+.settings-card .form-group input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.settings-preview-container {
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+}
+
+.settings-preview-container > p:first-child {
+    color: #e5e7eb;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.settings-image-preview {
+    display: none;
+    max-width: 100%;
+    object-fit: contain;
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+}
+
+.hero-preview {
+    width: 100%;
+    max-height: 320px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.logo-preview {
+    width: 180px;
+    height: 180px;
+    padding: 15px;
+    object-fit: contain;
+}
+
+.settings-preview-message {
+    color: #a1a1aa;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+#saveSettingsBtn {
+    min-width: 220px;
+    transition: 0.25s ease;
+}
+
+#saveSettingsBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 255, 255, 0.08);
+}
+
+#saveSettingsBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#settingsMessage {
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .settings-preview-container {
+        padding: 12px;
+    }
+
+    .hero-preview {
+        max-height: 220px;
+    }
+
+    .logo-preview {
+        width: 140px;
+        height: 140px;
+    }
+
+    #saveSettingsBtn {
+        width: 100%;
+    }
+}
