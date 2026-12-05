@@ -1,11 +1,6 @@
 // RAVEN ADMIN | DASHBOARD
-
-const { createClient } = supabase;
-
-const SUPABASE_URL = "https://dlujuqatdgzyqnvvafqe.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_zUfVDrmSgD98ZcPOh03AYA_SSoW8OXf";
-
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Uses the shared Supabase client declared in admin.js.
+// Do not redeclare SUPABASE_URL, SUPABASE_ANON_KEY, or db here.
 
 // Check Admin Session
 async function checkDashboardAdmin() {
@@ -19,10 +14,9 @@ async function checkDashboardAdmin() {
         return false;
     }
 
-    const { data: isAdmin, error: adminError } =
-        await db.rpc("is_admin");
+    const { data: isAdmin, error: adminError } = await db.rpc("is_admin");
 
-    if (adminError || !isAdmin) {
+    if (adminError || isAdmin !== true) {
         await db.auth.signOut();
         window.location.href = "login.html";
         return false;
@@ -31,62 +25,72 @@ async function checkDashboardAdmin() {
     return true;
 }
 
-// Load Dashboard Statistics
+function setStat(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
+
 async function loadDashboardStats() {
+    // Fetch all counts and delivered order totals; log errors instead of silently
+    // converting permission/query failures into zero.
+    const [
+        productsResult,
+        ordersResult,
+        pendingResult,
+        deliveredResult
+    ] = await Promise.all([
+        db.from("products").select("id", { count: "exact", head: true }),
+        db.from("orders").select("id", { count: "exact", head: true }),
+        db.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        db.from("orders").select("total, total_amount").eq("status", "delivered")
+    ]);
 
-    // Total Products
-    const { count: productsCount } = await db
-        .from("products")
-        .select("*", { count: "exact", head: true });
+    if (productsResult.error) {
+        console.error("Dashboard products count error:", productsResult.error);
+        setStat("totalProducts", "خطأ");
+    } else {
+        setStat("totalProducts", productsResult.count ?? 0);
+    }
 
-    document.getElementById("totalProducts").textContent =
-        productsCount ?? 0;
+    if (ordersResult.error) {
+        console.error("Dashboard orders count error:", ordersResult.error);
+        setStat("totalOrders", "خطأ");
+    } else {
+        setStat("totalOrders", ordersResult.count ?? 0);
+    }
 
-    // Total Orders
-    const { count: ordersCount } = await db
-        .from("orders")
-        .select("*", { count: "exact", head: true });
+    if (pendingResult.error) {
+        console.error("Dashboard pending count error:", pendingResult.error);
+        setStat("pendingOrders", "خطأ");
+    } else {
+        setStat("pendingOrders", pendingResult.count ?? 0);
+    }
 
-    document.getElementById("totalOrders").textContent =
-        ordersCount ?? 0;
+    if (deliveredResult.error) {
+        console.error("Dashboard delivered sales error:", deliveredResult.error);
+        setStat("totalSales", "خطأ");
+    } else {
+        const totalSales = (deliveredResult.data || []).reduce((sum, order) => {
+            // place-order Edge Function writes the amount to orders.total.
+            // total_amount is included as compatibility with older records.
+            return sum + Number(order.total ?? order.total_amount ?? 0);
+        }, 0);
 
-    // Pending Orders
-    const { count: pendingCount } = await db
-        .from("orders")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "pending");
-
-    document.getElementById("pendingOrders").textContent =
-        pendingCount ?? 0;
-
-    // Total Sales
-    const { data: orders, error } = await db
-        .from("orders")
-        .select("total_amount")
-        .eq("status", "delivered");
-
-    if (!error && orders) {
-        const totalSales = orders.reduce(
-            (sum, order) => sum + Number(order.total_amount || 0),
-            0
-        );
-
-        document.getElementById("totalSales").textContent =
-            totalSales.toLocaleString("ar-EG") + " ج.م";
+        setStat("totalSales", totalSales.toLocaleString("ar-EG") + " ج.م");
     }
 }
 
 // Logout
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-    await db.auth.signOut();
-    window.location.href = "login.html";
-});
+const dashboardLogoutButton = document.getElementById("logoutBtn");
+if (dashboardLogoutButton) {
+    dashboardLogoutButton.addEventListener("click", async () => {
+        await db.auth.signOut();
+        window.location.href = "login.html";
+    });
+}
 
 // Start
 (async function initDashboard() {
     const isAdmin = await checkDashboardAdmin();
-
-    if (isAdmin) {
-        await loadDashboardStats();
-    }
+    if (isAdmin) await loadDashboardStats();
 })();
