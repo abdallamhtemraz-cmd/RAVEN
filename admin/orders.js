@@ -143,7 +143,7 @@ async function renderOrderCard(order) {
 
             return `
                 <div class="order-item">
-                    <span>${escapeOrderHTML(itemName)} — المقاس: ${escapeOrderHTML(item.size || "غير مسجل")}</span>
+                    <span>${escapeOrderHTML(itemName)}</span>
                     <span>
                         × ${quantity}
                         — ${formatMoney(itemPrice)}
@@ -179,9 +179,6 @@ async function renderOrderCard(order) {
         0;
 
     const status = order.status || "pending";
-    const subtotalAmount = order.subtotal ?? order.total ?? totalAmount;
-    const discountAmount = order.discount_amount ?? 0;
-    const discountCode = order.discount_code || "لا يوجد";
 
     return `
         <article class="order-card">
@@ -233,10 +230,8 @@ async function renderOrderCard(order) {
             <div class="order-card-footer">
 
                 <div class="order-total">
-                    <div>المجموع قبل الخصم: <strong>${formatMoney(subtotalAmount)}</strong></div>
-                    <div>كود الخصم: <strong>${escapeOrderHTML(discountCode)}</strong></div>
-                    <div>قيمة الخصم: <strong>${formatMoney(discountAmount)}</strong></div>
-                    <div>الإجمالي النهائي: <strong>${formatMoney(totalAmount)}</strong></div>
+                    إجمالي الطلب:
+                    <strong>${formatMoney(totalAmount)}</strong>
                 </div>
 
                 <div class="order-status-actions">

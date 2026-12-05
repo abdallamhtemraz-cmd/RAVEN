@@ -250,7 +250,8 @@ function createProductCard(product) {
     button.textContent = "ADD TO CART";
 
     button.onclick = () => {
-    window.location.href = `product.html?id=${encodeURIComponent(product.id)}`;
+    animateProductToBag(image, product);
+    addToCart(product);
 };
 
     info.appendChild(button);
@@ -264,16 +265,11 @@ function createProductCard(product) {
 // ADD TO CART
 // =====================================
 
-function addToCart(product, size) {
-    if (!size) {
-        alert("Please select a size first.");
-        return;
-    }
-
+function addToCart(product) {
     const cart = getCart();
 
     const existingItem = cart.find(
-        item => item.id === product.id && item.size === size
+        item => item.id === product.id
     );
 
     if (existingItem) {
@@ -286,7 +282,6 @@ function addToCart(product, size) {
             price: Number(product.price),
             is_sale: Boolean(product.is_sale),
             discount_percent: Number(product.discount_percent || 0),
-            size: size,
             quantity: 1
         });
     }

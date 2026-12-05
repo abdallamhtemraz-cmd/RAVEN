@@ -65,7 +65,7 @@ function renderCart() {
 
         const title = document.createElement("h3");
 
-        title.textContent = `${item.name} — SIZE: ${item.size || "Not selected"}`;
+        title.textContent = item.name;
 
         const price = document.createElement("p");
 
@@ -81,7 +81,7 @@ function renderCart() {
         minus.textContent = "−";
 
         minus.onclick = () => {
-            changeQuantity(item.id, item.size, -1);
+            changeQuantity(item.id, -1);
         };
 
         const quantity = document.createElement("span");
@@ -93,7 +93,7 @@ function renderCart() {
         plus.textContent = "+";
 
         plus.onclick = () => {
-            changeQuantity(item.id, item.size, 1);
+            changeQuantity(item.id, 1);
         };
 
         controls.appendChild(minus);
@@ -106,7 +106,7 @@ function renderCart() {
         remove.textContent = "REMOVE";
 
         remove.onclick = () => {
-            removeFromCart(item.id, item.size);
+            removeFromCart(item.id);
         };
 
         info.appendChild(title);
@@ -133,11 +133,11 @@ function renderCart() {
 // CHANGE QUANTITY
 // =====================================
 
-function changeQuantity(productId, size, change) {
+function changeQuantity(productId, change) {
     let cart = getCart();
 
     const item = cart.find(
-        product => product.id === productId && product.size === size
+        product => product.id === productId
     );
 
     if (!item) return;
@@ -146,7 +146,7 @@ function changeQuantity(productId, size, change) {
 
     if (item.quantity <= 0) {
         cart = cart.filter(
-            product => !(product.id === productId && product.size === size)
+            product => product.id !== productId
         );
     }
 
@@ -159,9 +159,9 @@ function changeQuantity(productId, size, change) {
 // REMOVE PRODUCT
 // =====================================
 
-function removeFromCart(productId, size) {
+function removeFromCart(productId) {
     const cart = getCart().filter(
-        item => !(item.id === productId && item.size === size)
+        item => item.id !== productId
     );
 
     saveCart(cart);
