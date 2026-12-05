@@ -1,4 +1,3 @@
-javascript
 // RAVEN ADMIN | DASHBOARD
 
 const { createClient } = supabase;
