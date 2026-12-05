@@ -7,7 +7,7 @@ const couponMessage = document.getElementById("couponMessage");
 
 const COUPON_TYPES = {
     single: "مرة واحدة لشخص واحد",
-    reusable: "متاح للجميع - مرة واحدة لكل شخص"
+    shared: "متاح للجميع - مرة واحدة لكل شخص"
 };
 
 function escapeCouponHTML(value) {
