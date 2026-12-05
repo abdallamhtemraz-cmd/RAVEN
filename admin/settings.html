@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | إعدادات الموقع</title>
+
+    <link rel="stylesheet" href="admin.css">
+    <link rel="icon" href="../store/assets/favicon.png">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <h1>RAVEN</h1>
+                <span>ADMIN PANEL</span>
+            </div>
+
+            <nav>
+                <a href="dashboard.html">الرئيسية</a>
+                <a href="products.html">المنتجات</a>
+                <a href="orders.html">الطلبات</a>
+                <a href="coupons.html">الكوبونات</a>
+                <a href="settings.html" class="active">إعدادات الموقع</a>
+            </nav>
+
+            <button id="logoutBtn" class="logout-btn">
+                تسجيل الخروج
+            </button>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>إعدادات الموقع</h2>
+                    <p>تحكم في الصور الأساسية لبراند RAVEN</p>
+                </div>
+
+                <div class="admin-badge">ADMIN</div>
+            </header>
+
+            <!-- HERO IMAGE -->
+
+            <section class="coupon-form-card settings-card">
+
+                <h2>صورة خلفية المتجر</h2>
+
+                <p class="settings-description">
+                    الصورة الرئيسية التي تظهر في واجهة متجر RAVEN.
+                </p>
+
+                <div class="form-group">
+                    <label for="heroImageUrl">رابط صورة الخلفية</label>
+
+                    <input
+                        type="url"
+                        id="heroImageUrl"
+                        placeholder="https://example.com/hero.jpg"
+                    >
+                </div>
+
+                <div class="settings-preview-container">
+                    <p>معاينة الصورة</p>
+
+                    <img
+                        id="heroImagePreview"
+                        class="settings-image-preview hero-preview"
+                        src=""
+                        alt="معاينة خلفية المتجر"
+                    >
+
+                    <p id="heroPreviewMessage" class="settings-preview-message">
+                        لم يتم تحديد صورة.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- BRAND LOGO -->
+
+            <section class="coupon-form-card settings-card">
+
+                <h2>لوجو البراند</h2>
+
+                <p class="settings-description">
+                    اللوجو الذي يظهر في واجهة المتجر.
+                </p>
+
+                <div class="form-group">
+                    <label for="brandLogoUrl">رابط اللوجو</label>
+
+                    <input
+                        type="url"
+                        id="brandLogoUrl"
+                        placeholder="https://example.com/logo.png"
+                    >
+                </div>
+
+                <div class="settings-preview-container">
+                    <p>معاينة اللوجو</p>
+
+                    <img
+                        id="brandLogoPreview"
+                        class="settings-image-preview logo-preview"
+                        src=""
+                        alt="معاينة لوجو RAVEN"
+                    >
+
+                    <p id="logoPreviewMessage" class="settings-preview-message">
+                        لم يتم تحديد لوجو.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- SAVE SETTINGS -->
+
+            <section class="coupon-form-card settings-card">
+
+                <button
+                    type="button"
+                    id="saveSettingsBtn"
+                    class="primary-btn">
+                    حفظ إعدادات الموقع
+                </button>
+
+                <p id="settingsMessage" aria-live="polite"></p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin.js"></script>
+    <script src="settings.js"></script>
+
+</body>
+</html>
