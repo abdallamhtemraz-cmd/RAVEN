@@ -434,6 +434,10 @@ document.addEventListener("DOMContentLoaded", () => {
 // RAVEN | FLY TO BAG ANIMATION
 // =====================================
 
+// =====================================
+// RAVEN | FLY INTO BAG ANIMATION
+// =====================================
+
 function animateProductToBag(productImage, product) {
     const bag =
         document.querySelector(".cart-btn") ||
@@ -443,75 +447,86 @@ function animateProductToBag(productImage, product) {
         document.querySelector(".cart-icon");
 
     if (!bag || !productImage) {
-        console.warn("RAVEN animation: BAG element not found.");
+        console.warn("RAVEN: BAG element not found.");
         return;
     }
 
     const imageRect = productImage.getBoundingClientRect();
     const bagRect = bag.getBoundingClientRect();
 
+    // Clone product image
     const flyingImage = productImage.cloneNode(true);
 
-    flyingImage.style.position = "fixed";
-    flyingImage.style.left = imageRect.left + "px";
-    flyingImage.style.top = imageRect.top + "px";
-    flyingImage.style.width = imageRect.width + "px";
-    flyingImage.style.height = imageRect.height + "px";
-    flyingImage.style.objectFit = "cover";
-    flyingImage.style.borderRadius = "8px";
-    flyingImage.style.zIndex = "999999";
-    flyingImage.style.pointerEvents = "none";
-    flyingImage.style.margin = "0";
-    flyingImage.style.transition =
-        "all 0.75s cubic-bezier(0.55, 0, 0.25, 1)";
+    // Fixed position at exact image location
+    flyingImage.style.cssText = `
+        position: fixed;
+        left: ${imageRect.left}px;
+        top: ${imageRect.top}px;
+        width: ${imageRect.width}px;
+        height: ${imageRect.height}px;
+        object-fit: cover;
+        border-radius: 8px;
+        z-index: 999999;
+        pointer-events: none;
+        margin: 0;
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+        will-change: transform, opacity;
+    `;
 
     document.body.appendChild(flyingImage);
 
-    const targetX =
-        bagRect.left + bagRect.width / 2 - imageRect.width / 2;
+    // Exact center of BAG
+    const startX = imageRect.left + imageRect.width / 2;
+    const startY = imageRect.top + imageRect.height / 2;
 
-    const targetY =
-        bagRect.top + bagRect.height / 2 - imageRect.height / 2;
+    const endX = bagRect.left + bagRect.width / 2;
+    const endY = bagRect.top + bagRect.height / 2;
 
-    flyingImage.animate(
+    const moveX = endX - startX;
+    const moveY = endY - startY;
+
+    // Animate into BAG center
+    const animation = flyingImage.animate(
         [
             {
-                left: imageRect.left + "px",
-                top: imageRect.top + "px",
-                width: imageRect.width + "px",
-                height: imageRect.height + "px",
+                transform: "translate(0, 0) scale(1)",
                 opacity: 1,
-                transform: "rotate(0deg)"
+                borderRadius: "8px"
             },
             {
-                left: targetX + "px",
-                top: targetY + "px",
-                width: "25px",
-                height: "25px",
-                opacity: 0.3,
-                transform: "rotate(15deg)"
+                transform: `translate(${moveX * 0.75}px, ${moveY * 0.75}px) scale(0.25)`,
+                opacity: 0.8,
+                borderRadius: "50%"
+            },
+            {
+                transform: `translate(${moveX}px, ${moveY}px) scale(0.02)`,
+                opacity: 0,
+                borderRadius: "50%"
             }
         ],
         {
-            duration: 750,
-            easing: "cubic-bezier(0.55, 0, 0.25, 1)",
+            duration: 850,
+            easing: "cubic-bezier(0.45, 0, 0.2, 1)",
             fill: "forwards"
         }
     );
 
-    setTimeout(() => {
+    animation.onfinish = () => {
         flyingImage.remove();
 
+        // BAG pulse
         bag.animate(
             [
                 { transform: "scale(1)" },
-                { transform: "scale(1.2)" },
+                { transform: "scale(1.18)" },
+                { transform: "scale(0.96)" },
                 { transform: "scale(1)" }
             ],
             {
-                duration: 300,
+                duration: 350,
                 easing: "ease-out"
             }
         );
-    }, 750);
+    };
 }
