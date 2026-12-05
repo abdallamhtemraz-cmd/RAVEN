@@ -273,10 +273,13 @@ async function loadHeroImage() {
 // INIT
 // =====================================
 
+
 document.addEventListener("DOMContentLoaded", () => {
     updateCartCount();
 
-    loadProducts();
-
-    loadHeroImage();
+    // Homepage only
+    if (document.getElementById("productsGrid")) {
+        loadProducts();
+        loadHeroImage();
+    }
 });
