@@ -1,0 +1,154 @@
+
+/* =====================================
+   RAVEN ADMIN | DARK PREMIUM
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #080808;
+    --panel: #141414;
+    --border: #292929;
+    --white: #ffffff;
+    --gray: #888888;
+}
+
+body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Cairo', sans-serif;
+}
+
+/* LOGIN */
+
+.login-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+        radial-gradient(circle at 50% 20%, #202020 0%, #080808 60%);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 440px;
+    padding: 45px;
+    background: rgba(20, 20, 20, 0.95);
+    border: 1px solid #292929;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+    animation: loginEnter 0.8s ease;
+}
+
+.login-logo {
+    font-family: 'Montserrat', sans-serif;
+    direction: ltr;
+    text-align: center;
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: 7px;
+}
+
+.login-logo span {
+    color: #777;
+}
+
+.login-subtitle {
+    direction: ltr;
+    text-align: center;
+    font-size: 9px;
+    color: #777;
+    letter-spacing: 4px;
+    margin-top: 10px;
+}
+
+.login-container h1 {
+    text-align: center;
+    font-size: 24px;
+    margin: 35px 0;
+}
+
+.admin-input-group {
+    margin-bottom: 25px;
+}
+
+.admin-input-group label {
+    display: block;
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.admin-input-group input {
+    width: 100%;
+    padding: 16px;
+    background: #080808;
+    border: 1px solid #333;
+    color: white;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    direction: ltr;
+    text-align: left;
+    transition: 0.3s;
+}
+
+.admin-input-group input:focus {
+    border-color: #aaa;
+}
+
+#loginBtn {
+    width: 100%;
+    padding: 17px;
+    background: white;
+    color: black;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#loginBtn:hover {
+    background: #aaa;
+    transform: translateY(-3px);
+}
+
+#loginBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#loginMessage {
+    font-size: 12px;
+    margin-bottom: 20px;
+    line-height: 1.8;
+}
+
+.login-footer {
+    direction: ltr;
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    color: #555;
+    letter-spacing: 3px;
+    margin-top: 35px;
+}
+
+@keyframes loginEnter {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
