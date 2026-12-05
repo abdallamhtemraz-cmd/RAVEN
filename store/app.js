@@ -4,7 +4,7 @@
 
 // Supabase
 const SUPABASE_URL = "https://dlujuqatdgzyqnvvafqe.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_zUfVDrmSgD98ZcPOh03AYA_SSoW8OXF";
+const SUPABASE_ANON_KEY = "sb_publishable_zUfVDrmSgD98ZcPOh03AYA_SSoW8OXf";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
@@ -32,7 +32,7 @@ function updateCartCount() {
     const cart = getCart();
 
     const count = cart.reduce(
-        (total, item) => total + Number(item.quantity || 0),
+        (total, item) => total + item.quantity,
         0
     );
 
@@ -45,11 +45,12 @@ function updateCartCount() {
 
 // =====================================
 // PREMIUM TOAST NOTIFICATION
-=====================================
+// =====================================
 
 function showCartToast(productName) {
     let toast = document.getElementById("ravenCartToast");
 
+    // Create toast if it doesn't exist
     if (!toast) {
         toast = document.createElement("div");
         toast.id = "ravenCartToast";
@@ -148,6 +149,7 @@ function showCartToast(productName) {
 
     message.textContent = `${productName} added to your bag`;
 
+    // Reset hide timer
     clearTimeout(window.ravenToastTimer);
 
     toast.classList.add("show");
@@ -172,167 +174,6 @@ function getFinalPrice(product) {
 }
 
 // =====================================
-// BAG ELEMENT
-// =====================================
-
-function getBagElement() {
-    const cartCount = document.getElementById("cartCount");
-
-    if (!cartCount) {
-        return null;
-    }
-
-    return (
-        cartCount.closest("a") ||
-        cartCount.closest("button") ||
-        cartCount.parentElement
-    );
-}
-
-// =====================================
-// FLYING PRODUCT IMAGE ANIMATION
-// =====================================
-
-function animateProductToBag(button) {
-    const card = button.closest(".product-card");
-
-    if (!card) {
-        return;
-    }
-
-    const productImage = card.querySelector(".product-image");
-    const bagElement = getBagElement();
-
-    if (!productImage || !bagElement) {
-        return;
-    }
-
-    const imageRect = productImage.getBoundingClientRect();
-    const bagRect = bagElement.getBoundingClientRect();
-
-    // Clone the product image
-    const flyingImage = productImage.cloneNode(true);
-
-    flyingImage.className = "raven-flying-image";
-
-    flyingImage.style.position = "fixed";
-    flyingImage.style.top = `${imageRect.top}px`;
-    flyingImage.style.left = `${imageRect.left}px`;
-    flyingImage.style.width = `${imageRect.width}px`;
-    flyingImage.style.height = `${imageRect.height}px`;
-
-    flyingImage.style.objectFit = "cover";
-    flyingImage.style.borderRadius = "8px";
-    flyingImage.style.pointerEvents = "none";
-    flyingImage.style.zIndex = "999999";
-    flyingImage.style.margin = "0";
-    flyingImage.style.opacity = "1";
-
-    document.body.appendChild(flyingImage);
-
-    // Starting and ending positions
-    const startX = imageRect.left;
-    const startY = imageRect.top;
-
-    const endX =
-        bagRect.left + bagRect.width / 2 - imageRect.width / 2;
-
-    const endY =
-        bagRect.top + bagRect.height / 2 - imageRect.height / 2;
-
-    const moveX = endX - startX;
-    const moveY = endY - startY;
-
-    // Fly image toward BAG
-    const animation = flyingImage.animate(
-        [
-            {
-                transform: "translate(0, 0) scale(1)",
-                opacity: 1
-            },
-            {
-                transform: `translate(${moveX * 0.65}px, ${moveY * 0.65}px) scale(0.45)`,
-                opacity: 0.9,
-                offset: 0.65
-            },
-            {
-                transform: `translate(${moveX}px, ${moveY}px) scale(0.08)`,
-                opacity: 0
-            }
-        ],
-        {
-            duration: 750,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            fill: "forwards"
-        }
-    );
-
-    animation.onfinish = () => {
-        flyingImage.remove();
-
-        // BAG pulse animation
-        bagElement.animate(
-            [
-                {
-                    transform: "scale(1)"
-                },
-                {
-                    transform: "scale(1.18)"
-                },
-                {
-                    transform: "scale(0.95)"
-                },
-                {
-                    transform: "scale(1)"
-                }
-            ],
-            {
-                duration: 350,
-                easing: "ease-out"
-            }
-        );
-    };
-
-    animation.oncancel = () => {
-        flyingImage.remove();
-    };
-}
-
-// =====================================
-// ANIMATION CSS
-// =====================================
-
-function addFlyingImageStyles() {
-    if (document.getElementById("ravenFlyingImageStyles")) {
-        return;
-    }
-
-    const style = document.createElement("style");
-
-    style.id = "ravenFlyingImageStyles";
-
-    style.textContent = `
-        .raven-flying-image {
-            will-change: transform, opacity;
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
-        }
-
-        .add-cart-btn {
-            transition:
-                background 0.25s ease,
-                color 0.25s ease,
-                transform 0.25s ease;
-        }
-
-        .add-cart-btn:active {
-            transform: scale(0.96);
-        }
-    `;
-
-    document.head.appendChild(style);
-}
-
-// =====================================
 // PRODUCT CARD
 // =====================================
 
@@ -346,17 +187,14 @@ function createProductCard(product) {
     const card = document.createElement("div");
     card.className = "product-card";
 
-    // Discount badge
     if (hasDiscount) {
         const badge = document.createElement("div");
-
         badge.className = "discount-badge";
         badge.textContent = `-${product.discount_percent}%`;
 
         card.appendChild(badge);
     }
 
-    // Product image
     const image = document.createElement("img");
 
     image.className = "product-image";
@@ -378,26 +216,20 @@ function createProductCard(product) {
 
     card.appendChild(image);
 
-    // Product information
     const info = document.createElement("div");
-
     info.className = "product-info";
 
     const name = document.createElement("h3");
-
     name.className = "product-name";
     name.textContent = product.name;
 
     info.appendChild(name);
 
-    // Price
     const price = document.createElement("div");
-
     price.className = "product-price";
 
     if (hasDiscount) {
         const oldPrice = document.createElement("span");
-
         oldPrice.className = "old-price";
         oldPrice.textContent = `${Number(product.price).toFixed(2)} EGP`;
 
@@ -406,23 +238,18 @@ function createProductCard(product) {
 
     const currentPrice = document.createElement("span");
 
-    currentPrice.textContent = `${finalPrice.toFixed(2)} EGP`;
+    currentPrice.textContent =
+        `${finalPrice.toFixed(2)} EGP`;
 
     price.appendChild(currentPrice);
-
     info.appendChild(price);
 
-    // Add to cart button
     const button = document.createElement("button");
 
     button.className = "add-cart-btn";
     button.textContent = "ADD TO CART";
 
     button.onclick = () => {
-        // Animate image first
-        animateProductToBag(button);
-
-        // Add product to cart
         addToCart(product);
     };
 
@@ -460,7 +287,7 @@ function addToCart(product) {
 
     saveCart(cart);
 
-    // Premium notification
+    // Show elegant notification
     showCartToast(product.name);
 }
 
@@ -486,35 +313,24 @@ async function loadProducts() {
             throw error;
         }
 
-        if (productsGrid) {
-            productsGrid.innerHTML = "";
-        }
-
-        if (saleGrid) {
-            saleGrid.innerHTML = "";
-        }
+        productsGrid.innerHTML = "";
+        saleGrid.innerHTML = "";
 
         if (!products || products.length === 0) {
-            if (productsGrid) {
-                productsGrid.innerHTML =
-                    '<p class="loading">NO PRODUCTS AVAILABLE YET.</p>';
-            }
+            productsGrid.innerHTML =
+                '<p class="loading">NO PRODUCTS AVAILABLE YET.</p>';
 
-            if (saleGrid) {
-                saleGrid.innerHTML =
-                    '<p class="loading">NO SALE PRODUCTS YET.</p>';
-            }
+            saleGrid.innerHTML =
+                '<p class="loading">NO SALE PRODUCTS YET.</p>';
 
             return;
         }
 
-        if (productsGrid) {
-            products.forEach(product => {
-                productsGrid.appendChild(
-                    createProductCard(product)
-                );
-            });
-        }
+        products.forEach(product => {
+            productsGrid.appendChild(
+                createProductCard(product)
+            );
+        });
 
         const saleProducts = products.filter(
             product =>
@@ -522,31 +338,25 @@ async function loadProducts() {
                 Number(product.discount_percent) > 0
         );
 
-        if (saleGrid) {
-            if (saleProducts.length === 0) {
-                saleGrid.innerHTML =
-                    '<p class="loading">NO SALE PRODUCTS YET.</p>';
-            } else {
-                saleProducts.forEach(product => {
-                    saleGrid.appendChild(
-                        createProductCard(product)
-                    );
-                });
-            }
+        if (saleProducts.length === 0) {
+            saleGrid.innerHTML =
+                '<p class="loading">NO SALE PRODUCTS YET.</p>';
+        } else {
+            saleProducts.forEach(product => {
+                saleGrid.appendChild(
+                    createProductCard(product)
+                );
+            });
         }
 
     } catch (error) {
         console.error("Products loading error:", error);
 
-        if (productsGrid) {
-            productsGrid.innerHTML =
-                '<p class="loading">FAILED TO LOAD PRODUCTS.</p>';
-        }
+        productsGrid.innerHTML =
+            '<p class="loading">FAILED TO LOAD PRODUCTS.</p>';
 
-        if (saleGrid) {
-            saleGrid.innerHTML =
-                '<p class="loading">FAILED TO LOAD SALE.</p>';
-        }
+        saleGrid.innerHTML =
+            '<p class="loading">FAILED TO LOAD SALE.</p>';
     }
 }
 
@@ -613,11 +423,9 @@ async function loadHeroImage() {
 document.addEventListener("DOMContentLoaded", () => {
     updateCartCount();
 
-    addFlyingImageStyles();
-
     // Homepage only
     if (document.getElementById("productsGrid")) {
         loadProducts();
         loadHeroImage();
     }
-});
+}); 
