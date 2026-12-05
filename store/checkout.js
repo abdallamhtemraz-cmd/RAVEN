@@ -80,7 +80,7 @@ function renderCheckout() {
 
         const name = document.createElement("h3");
 
-        name.textContent = `${item.name} × ${item.quantity}`;
+        name.textContent = `${item.name} (SIZE: ${item.size || "N/A"}) × ${item.quantity}`;
 
         const price = document.createElement("p");
 
@@ -228,6 +228,7 @@ async function submitCheckout(event) {
 
         items: checkoutCart.map(item => ({
             product_id: item.id,
+            size: item.size,
             quantity: item.quantity
         })),
 
