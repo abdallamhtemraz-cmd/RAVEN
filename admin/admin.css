@@ -628,3 +628,164 @@ body {
         flex-direction: column;
     }
 }
+
+
+/* RAVEN ADMIN | COUPONS */
+
+.coupon-form-card,
+.coupons-list-section {
+    background: #111111;
+    border: 1px solid #292929;
+    border-radius: 18px;
+    padding: 25px;
+    margin-top: 25px;
+}
+
+.coupon-form-card h2,
+.coupons-list-section h2 {
+    color: #f5f5f5;
+    margin-bottom: 22px;
+    font-size: 22px;
+}
+
+.coupon-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.coupon-form-grid .form-group select {
+    width: 100%;
+    background: #191919;
+    color: #ffffff;
+    border: 1px solid #333333;
+    border-radius: 10px;
+    padding: 13px 15px;
+    outline: none;
+    font-family: inherit;
+}
+
+.coupon-form-grid .form-group select:focus {
+    border-color: #c5a46d;
+}
+
+.coupon-form-card #couponMessage {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.coupons-list-section {
+    margin-bottom: 30px;
+}
+
+#couponsContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.coupon-admin-card {
+    background: #191919;
+    border: 1px solid #303030;
+    border-radius: 15px;
+    padding: 20px;
+    transition: 0.25s;
+}
+
+.coupon-admin-card:hover {
+    border-color: #c5a46d;
+    transform: translateY(-3px);
+}
+
+.coupon-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #303030;
+}
+
+.coupon-card-top h3 {
+    color: #ffffff;
+    font-size: 20px;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+}
+
+.coupon-type-label {
+    display: inline-block;
+    color: #999999;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.coupon-discount {
+    color: #c5a46d;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.coupon-card-details {
+    padding: 15px 0;
+}
+
+.coupon-card-details p {
+    color: #bbbbbb;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.coupon-card-details strong {
+    color: #c5a46d;
+}
+
+.coupon-card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.coupon-card-actions button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.toggle-coupon-btn {
+    background: #292929;
+    color: #ffffff;
+}
+
+.delete-coupon-btn {
+    background: #4b2020;
+    color: #ffaaaa;
+}
+
+.coupon-card-actions button:hover {
+    filter: brightness(1.2);
+}
+
+@media (max-width: 600px) {
+    .coupon-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .coupon-form-card,
+    .coupons-list-section {
+        padding: 16px;
+    }
+
+    #couponsContainer {
+        grid-template-columns: 1fr;
+    }
+}
