@@ -20,12 +20,6 @@
 
 html {
     scroll-behavior: smooth;
-    touch-action: manipulation;
-    -webkit-text-size-adjust: 100%;
-}
-
-button, a, input, select, textarea {
-    touch-action: manipulation;
 }
 
 body {
@@ -255,7 +249,6 @@ button {
 
 .product-image {
     width: 100%;
-    height: clamp(240px, 28vw, 360px);
     aspect-ratio: 3 / 4;
     object-fit: cover;
     display: block;
@@ -483,10 +476,6 @@ button {
 
     .products-grid {
         gap: 12px;
-    }
-
-    .product-image {
-        height: clamp(190px, 54vw, 270px);
     }
 
     .product-info {
