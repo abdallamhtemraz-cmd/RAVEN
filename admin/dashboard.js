@@ -42,7 +42,7 @@ async function loadDashboardStats() {
         db.from("products").select("id", { count: "exact", head: true }),
         db.from("orders").select("id", { count: "exact", head: true }),
         db.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        db.from("orders").select("total, total_amount").eq("status", "delivered")
+        db.from("orders").select("total").eq("status", "delivered")
     ]);
 
     if (productsResult.error) {
@@ -72,8 +72,8 @@ async function loadDashboardStats() {
     } else {
         const totalSales = (deliveredResult.data || []).reduce((sum, order) => {
             // place-order Edge Function writes the amount to orders.total.
-            // total_amount is included as compatibility with older records.
-            return sum + Number(order.total ?? order.total_amount ?? 0);
+            // Read the existing `total` column only to avoid a missing-column query error.
+            return sum + Number(order.total ?? 0);
         }, 0);
 
         setStat("totalSales", totalSales.toLocaleString("ar-EG") + " ج.م");
