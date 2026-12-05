@@ -1,10 +1,10 @@
-
 /* =====================================
    RAVEN | CHECKOUT SYSTEM
 ===================================== */
 
 let checkoutCart = [];
 let checkoutCoupon = null;
+let isSubmittingOrder = false;
 
 // =====================================
 // PRICE DISPLAY
@@ -46,13 +46,19 @@ function checkoutTotalValue() {
 function renderCheckout() {
     const container = document.getElementById("checkoutItems");
 
+    if (!container) return;
+
     container.innerHTML = "";
 
     if (checkoutCart.length === 0) {
         container.innerHTML =
             '<p class="loading">YOUR BAG IS EMPTY.</p>';
 
-        document.getElementById("placeOrderBtn").disabled = true;
+        const button = document.getElementById("placeOrderBtn");
+
+        if (button) {
+            button.disabled = true;
+        }
 
         return;
     }
@@ -178,6 +184,10 @@ function validateCheckout() {
 async function submitCheckout(event) {
     event.preventDefault();
 
+    if (isSubmittingOrder) {
+        return;
+    }
+
     const message = document.getElementById("checkoutMessage");
 
     const button = document.getElementById("placeOrderBtn");
@@ -198,12 +208,17 @@ async function submitCheckout(event) {
         .getElementById("customerAddress")
         .value.trim();
 
-    const paymentMethod = document
-        .querySelector('input[name="paymentMethod"]:checked')
-        .value;
+    const selectedPayment = document.querySelector(
+        'input[name="paymentMethod"]:checked'
+    );
 
-    // Send only product IDs and quantities.
-    // The server must calculate prices and validate coupons.
+    if (!selectedPayment) {
+        message.textContent = "Please select a payment method.";
+        message.style.color = "#ff6666";
+        return;
+    }
+
+    const paymentMethod = selectedPayment.value;
 
     const orderPayload = {
         customer_name: customerName,
@@ -221,10 +236,13 @@ async function submitCheckout(event) {
             : null
     };
 
+    isSubmittingOrder = true;
+
     button.disabled = true;
     button.textContent = "PROCESSING ORDER...";
 
     message.textContent = "";
+    message.style.color = "#aaaaaa";
 
     try {
         const { data, error } = await db.functions.invoke(
@@ -244,22 +262,40 @@ async function submitCheckout(event) {
             );
         }
 
-        // Clear cart only after server confirms order.
+        // =====================================
+        // ORDER SUCCESS
+        // =====================================
+
+        // Clear cart only after confirmed success
         localStorage.removeItem("raven_cart");
         localStorage.removeItem("raven_coupon");
 
+        checkoutCart = [];
+        checkoutCoupon = null;
+
         message.textContent =
-            "Your order has been placed successfully!";
+            "Your order has been placed successfully! Redirecting to homepage...";
 
         message.style.color = "#aaaaaa";
 
         button.textContent = "ORDER PLACED";
 
-        document.getElementById("cartCount").textContent = "0";
+        button.disabled = true;
+
+        const cartCount = document.getElementById("cartCount");
+
+        if (cartCount) {
+            cartCount.textContent = "0";
+        }
 
         document.getElementById("checkoutForm").reset();
 
         renderCheckout();
+
+        // Redirect to homepage after success
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 2000);
 
     } catch (error) {
         console.error("Order submission error:", error);
@@ -271,6 +307,8 @@ async function submitCheckout(event) {
 
         button.disabled = false;
         button.innerHTML = 'PLACE ORDER <span>↗</span>';
+
+        isSubmittingOrder = false;
     }
 }
 
@@ -293,7 +331,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderCheckout();
 
-    document
-        .getElementById("checkoutForm")
-        .addEventListener("submit", submitCheckout);
+    const checkoutForm = document.getElementById("checkoutForm");
+
+    if (checkoutForm) {
+        checkoutForm.addEventListener(
+            "submit",
+            submitCheckout
+        );
+    }
 });
