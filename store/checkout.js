@@ -82,12 +82,50 @@ function renderCheckout() {
 
         name.textContent = `${item.name} (SIZE: ${item.size || "N/A"}) × ${item.quantity}`;
 
+        const sizeLabel = document.createElement("label");
+        sizeLabel.textContent = "SELECT SIZE";
+        sizeLabel.style.display = "block";
+        sizeLabel.style.margin = "8px 0 4px";
+        sizeLabel.style.fontSize = "12px";
+        sizeLabel.style.fontWeight = "700";
+
+        const sizeSelect = document.createElement("select");
+        sizeSelect.style.padding = "8px 10px";
+        sizeSelect.style.background = "#111";
+        sizeSelect.style.color = "#fff";
+        sizeSelect.style.border = "1px solid #444";
+        sizeSelect.style.borderRadius = "6px";
+
+        const sizePlaceholder = document.createElement("option");
+        sizePlaceholder.value = "";
+        sizePlaceholder.textContent = "Choose S / M / L";
+        sizeSelect.appendChild(sizePlaceholder);
+
+        ["S", "M", "L"].forEach(size => {
+            const option = document.createElement("option");
+            option.value = size;
+            option.textContent = size;
+            sizeSelect.appendChild(option);
+        });
+
+        if (["S", "M", "L"].includes(item.size)) {
+            sizeSelect.value = item.size;
+        }
+
+        sizeSelect.addEventListener("change", () => {
+            item.size = sizeSelect.value || null;
+            name.textContent = `${item.name} × ${item.quantity}`;
+            saveCart(checkoutCart);
+        });
+
         const price = document.createElement("p");
 
         price.textContent =
             `${(checkoutItemPrice(item) * item.quantity).toFixed(2)} EGP`;
 
         info.appendChild(name);
+        info.appendChild(sizeLabel);
+        info.appendChild(sizeSelect);
         info.appendChild(price);
 
         row.appendChild(image);
@@ -162,6 +200,12 @@ function validateCheckout() {
 
         message.style.color = "#ff6666";
 
+        return false;
+    }
+
+    if (checkoutCart.some(item => !["S", "M", "L"].includes(item.size))) {
+        message.textContent = "Please select a size (S, M, or L) for every product.";
+        message.style.color = "#ff6666";
         return false;
     }
 
