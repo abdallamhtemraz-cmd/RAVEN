@@ -1,0 +1,282 @@
+
+/* =====================================
+   RAVEN STORE | SUPABASE CONNECTION
+===================================== */
+
+// ضع بيانات مشروع Supabase هنا
+const SUPABASE_URL = "https://dlujuqatdgzyqnvvafqe.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_zUfVDrmSgD98ZcPOh03AYA_SSoW8OXf";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+// =====================================
+// CART
+// =====================================
+
+function getCart() {
+    try {
+        return JSON.parse(localStorage.getItem("raven_cart")) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveCart(cart) {
+    localStorage.setItem("raven_cart", JSON.stringify(cart));
+    updateCartCount();
+}
+
+function updateCartCount() {
+    const cart = getCart();
+
+    const count = cart.reduce(
+        (total, item) => total + item.quantity,
+        0
+    );
+
+    const element = document.getElementById("cartCount");
+
+    if (element) {
+        element.textContent = count;
+    }
+}
+
+// =====================================
+// PRODUCT PRICE
+// =====================================
+
+function getFinalPrice(product) {
+    const discount = product.is_sale
+        ? Number(product.discount_percent || 0)
+        : 0;
+
+    return Number(
+        (Number(product.price) * (1 - discount / 100)).toFixed(2)
+    );
+}
+
+// =====================================
+// PRODUCT CARD
+// =====================================
+
+function createProductCard(product) {
+    const finalPrice = getFinalPrice(product);
+
+    const hasDiscount =
+        product.is_sale &&
+        Number(product.discount_percent) > 0;
+
+    const card = document.createElement("div");
+    card.className = "product-card";
+
+    if (hasDiscount) {
+        const badge = document.createElement("div");
+        badge.className = "discount-badge";
+        badge.textContent = `-${product.discount_percent}%`;
+
+        card.appendChild(badge);
+    }
+
+    const image = document.createElement("img");
+
+    image.className = "product-image";
+    image.src = product.image_url;
+    image.alt = product.name;
+    image.loading = "lazy";
+
+    image.onerror = () => {
+        image.src = "assets/placeholder.jpg";
+    };
+
+    image.style.cursor = "pointer";
+
+    image.onclick = () => {
+        window.location.href =
+            `product.html?id=${encodeURIComponent(product.id)}`;
+    };
+
+    card.appendChild(image);
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const name = document.createElement("h3");
+    name.className = "product-name";
+    name.textContent = product.name;
+
+    info.appendChild(name);
+
+    const price = document.createElement("div");
+    price.className = "product-price";
+
+    if (hasDiscount) {
+        const oldPrice = document.createElement("span");
+        oldPrice.className = "old-price";
+        oldPrice.textContent = `${Number(product.price).toFixed(2)} EGP`;
+
+        price.appendChild(oldPrice);
+    }
+
+    const currentPrice = document.createElement("span");
+
+    currentPrice.textContent =
+        `${finalPrice.toFixed(2)} EGP`;
+
+    price.appendChild(currentPrice);
+    info.appendChild(price);
+
+    const button = document.createElement("button");
+
+    button.className = "add-cart-btn";
+    button.textContent = "ADD TO CART";
+
+    button.onclick = () => {
+        addToCart(product);
+    };
+
+    info.appendChild(button);
+
+    card.appendChild(info);
+
+    return card;
+}
+
+// =====================================
+// ADD TO CART
+// =====================================
+
+function addToCart(product) {
+    const cart = getCart();
+
+    const existingItem = cart.find(
+        item => item.id === product.id
+    );
+
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            id: product.id,
+            name: product.name,
+            image_url: product.image_url,
+            price: Number(product.price),
+            is_sale: Boolean(product.is_sale),
+            discount_percent: Number(product.discount_percent || 0),
+            quantity: 1
+        });
+    }
+
+    saveCart(cart);
+
+    alert("Product added to your bag!");
+}
+
+// =====================================
+// LOAD PRODUCTS
+// =====================================
+
+async function loadProducts() {
+    const productsGrid =
+        document.getElementById("productsGrid");
+
+    const saleGrid =
+        document.getElementById("saleGrid");
+
+    try {
+        const { data: products, error } = await db
+            .from("products")
+            .select("*")
+            .eq("is_active", true)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            throw error;
+        }
+
+        productsGrid.innerHTML = "";
+        saleGrid.innerHTML = "";
+
+        if (!products || products.length === 0) {
+            productsGrid.innerHTML =
+                '<p class="loading">NO PRODUCTS AVAILABLE YET.</p>';
+
+            saleGrid.innerHTML =
+                '<p class="loading">NO SALE PRODUCTS YET.</p>';
+
+            return;
+        }
+
+        products.forEach(product => {
+            productsGrid.appendChild(
+                createProductCard(product)
+            );
+        });
+
+        const saleProducts = products.filter(
+            product =>
+                product.is_sale &&
+                Number(product.discount_percent) > 0
+        );
+
+        if (saleProducts.length === 0) {
+            saleGrid.innerHTML =
+                '<p class="loading">NO SALE PRODUCTS YET.</p>';
+        } else {
+            saleProducts.forEach(product => {
+                saleGrid.appendChild(
+                    createProductCard(product)
+                );
+            });
+        }
+
+    } catch (error) {
+        console.error("Products loading error:", error);
+
+        productsGrid.innerHTML =
+            '<p class="loading">FAILED TO LOAD PRODUCTS.</p>';
+
+        saleGrid.innerHTML =
+            '<p class="loading">FAILED TO LOAD SALE.</p>';
+    }
+}
+
+// =====================================
+// LOAD HERO IMAGE
+// =====================================
+
+async function loadHeroImage() {
+    try {
+        const { data, error } = await db
+            .from("site_settings")
+            .select("hero_image_url")
+            .eq("id", 1)
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        if (data && data.hero_image_url) {
+            document.querySelector(".hero").style.backgroundImage =
+                `linear-gradient(90deg, #080808 0%, rgba(8,8,8,0.85) 40%, rgba(8,8,8,0.15) 100%), url("${data.hero_image_url}")`;
+        }
+
+    } catch (error) {
+        console.error("Hero image error:", error);
+    }
+}
+
+// =====================================
+// INIT
+// =====================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    updateCartCount();
+
+    loadProducts();
+
+    loadHeroImage();
+});
