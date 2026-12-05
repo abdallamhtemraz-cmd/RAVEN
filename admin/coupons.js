@@ -27,6 +27,25 @@ function showCouponMessage(message, success = true) {
     couponMessage.style.color = success ? "#9be7b1" : "#ff7777";
 }
 
+// توليد كود كوبون عشوائي مع إمكانية تعديله يدويًا بعد التوليد
+const generateRandomCouponBtn = document.getElementById("generateRandomCouponBtn");
+
+if (generateRandomCouponBtn) {
+    generateRandomCouponBtn.addEventListener("click", function() {
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const randomValues = new Uint32Array(8);
+        crypto.getRandomValues(randomValues);
+
+        const randomCode = Array.from(randomValues, value =>
+            alphabet[value % alphabet.length]
+        ).join("");
+
+        document.getElementById("couponCode").value = `RAVEN-${randomCode}`;
+        document.getElementById("couponCode").focus();
+        showCouponMessage("اتولد كود عشوائي. تقدر تعدله بنفسك قبل إنشاء الكوبون.");
+    });
+}
+
 // التحقق من صلاحيات الأدمن
 async function verifyCouponsAdmin() {
     const {
