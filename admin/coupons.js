@@ -10,6 +10,7 @@ const COUPON_TYPES = {
     shared: "متاح للجميع - مرة واحدة لكل شخص"
 };
 
+// حماية النصوص من HTML
 function escapeCouponHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -20,12 +21,13 @@ function escapeCouponHTML(value) {
     }[char]));
 }
 
+// رسائل الصفحة
 function showCouponMessage(message, success = true) {
     couponMessage.textContent = message;
     couponMessage.style.color = success ? "#9be7b1" : "#ff7777";
 }
 
-// التحقق من صلاحية الأدمن
+// التحقق من صلاحيات الأدمن
 async function verifyCouponsAdmin() {
     const {
         data: { session },
@@ -60,9 +62,11 @@ async function loadCoupons() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        console.error(error);
+        console.error("Load Coupons Error:", error);
+
         couponsContainer.textContent =
             "حدث خطأ في تحميل الكوبونات. راجع صلاحيات Supabase.";
+
         return;
     }
 
@@ -72,11 +76,25 @@ async function loadCoupons() {
     if (!coupons.length) {
         couponsContainer.innerHTML =
             '<p class="loading-message">لا توجد كوبونات حتى الآن.</p>';
+
         return;
     }
 
     couponsContainer.innerHTML = coupons.map(coupon => {
-        const active = coupon.is_active !== false;
+        const active = coupon.is_active === true;
+
+        const couponType =
+            COUPON_TYPES[coupon.coupon_type] ||
+            coupon.coupon_type ||
+            "غير محدد";
+
+        const expiryText = coupon.expires_at
+            ? new Date(coupon.expires_at).toLocaleString("ar-EG")
+            : "بدون تاريخ انتهاء";
+
+        const usageText = coupon.coupon_type === "single"
+            ? "كوبون لشخص واحد"
+            : `عدد الاستخدامات: ${coupon.usage_count || 0}`;
 
         return `
             <article class="coupon-admin-card">
@@ -87,9 +105,7 @@ async function loadCoupons() {
                         <h3>${escapeCouponHTML(coupon.code)}</h3>
 
                         <span class="coupon-type-label">
-                            ${escapeCouponHTML(
-                                COUPON_TYPES[coupon.type] || coupon.type
-                            )}
+                            ${escapeCouponHTML(couponType)}
                         </span>
                     </div>
 
@@ -107,15 +123,13 @@ async function loadCoupons() {
                     </p>
 
                     <p>
+                        <strong>الاستخدام:</strong>
+                        ${escapeCouponHTML(usageText)}
+                    </p>
+
+                    <p>
                         <strong>تاريخ الانتهاء:</strong>
-                        ${
-                            coupon.expires_at
-                            ? escapeCouponHTML(
-                                new Date(coupon.expires_at)
-                                .toLocaleString("ar-EG")
-                              )
-                            : "بدون تاريخ انتهاء"
-                        }
+                        ${escapeCouponHTML(expiryText)}
                     </p>
 
                 </div>
@@ -142,7 +156,7 @@ async function loadCoupons() {
     }).join("");
 }
 
-// إنشاء كوبون
+// إنشاء كوبون جديد
 couponForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -153,36 +167,65 @@ couponForm.addEventListener("submit", async function(event) {
         document.getElementById("couponDiscount").value
     );
 
-    const type = document.getElementById("couponType").value;
+    const couponType = document.getElementById("couponType").value;
 
     const expiryValue = document.getElementById("couponExpiry").value;
 
-    if (!code || discountPercent < 1 || discountPercent > 100) {
-        showCouponMessage("راجع كود الكوبون ونسبة الخصم.", false);
+    if (!code) {
+        showCouponMessage("اكتب كود الكوبون.", false);
+        return;
+    }
+
+    if (
+        !Number.isFinite(discountPercent) ||
+        discountPercent < 1 ||
+        discountPercent > 100
+    ) {
+        showCouponMessage("نسبة الخصم لازم تكون من 1 إلى 100.", false);
+        return;
+    }
+
+    if (!["single", "shared"].includes(couponType)) {
+        showCouponMessage("نوع الكوبون غير صحيح.", false);
         return;
     }
 
     const couponData = {
         code,
         discount_percent: discountPercent,
-        type,
+        coupon_type: couponType,
         is_active: true,
+        max_uses: couponType === "single" ? 1 : null,
+        usage_count: 0,
         expires_at: expiryValue
             ? new Date(expiryValue).toISOString()
             : null
     };
 
+    const submitButton = couponForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "جاري الإنشاء...";
+
     const { error } = await db
         .from("coupons")
         .insert(couponData);
 
+    submitButton.disabled = false;
+    submitButton.textContent = "إنشاء الكوبون";
+
     if (error) {
-        console.error(error);
+        console.error("Create Coupon Error:", error);
 
         if (error.code === "23505") {
             showCouponMessage("الكود ده موجود بالفعل.", false);
         } else {
-            showCouponMessage("تعذر إنشاء الكوبون.", false);
+            showCouponMessage(
+                "تعذر إنشاء الكوبون. راجع أعمدة جدول coupons وصلاحياته.",
+                false
+            );
         }
 
         return;
@@ -195,14 +238,17 @@ couponForm.addEventListener("submit", async function(event) {
     await loadCoupons();
 });
 
-// تفعيل / تعطيل / حذف
+// تفعيل أو تعطيل أو حذف كوبون
 couponsContainer.addEventListener("click", async function(event) {
     const toggleButton = event.target.closest(".toggle-coupon-btn");
     const deleteButton = event.target.closest(".delete-coupon-btn");
 
+    // تفعيل / تعطيل
     if (toggleButton) {
         const id = toggleButton.dataset.id;
         const currentlyActive = toggleButton.dataset.active === "true";
+
+        toggleButton.disabled = true;
 
         const { error } = await db
             .from("coupons")
@@ -210,19 +256,29 @@ couponsContainer.addEventListener("click", async function(event) {
             .eq("id", id);
 
         if (error) {
-            console.error(error);
+            console.error("Toggle Coupon Error:", error);
+
             showCouponMessage("تعذر تغيير حالة الكوبون.", false);
+
+            toggleButton.disabled = false;
+
             return;
         }
 
         showCouponMessage("تم تحديث حالة الكوبون.");
+
         await loadCoupons();
     }
 
+    // حذف
     if (deleteButton) {
         const id = deleteButton.dataset.id;
 
-        if (!confirm("هل أنت متأكد من حذف الكوبون؟")) return;
+        if (!confirm("هل أنت متأكد من حذف الكوبون؟")) {
+            return;
+        }
+
+        deleteButton.disabled = true;
 
         const { error } = await db
             .from("coupons")
@@ -230,12 +286,20 @@ couponsContainer.addEventListener("click", async function(event) {
             .eq("id", id);
 
         if (error) {
-            console.error(error);
-            showCouponMessage("تعذر حذف الكوبون.", false);
+            console.error("Delete Coupon Error:", error);
+
+            showCouponMessage(
+                "تعذر حذف الكوبون. ممكن يكون مرتبط بطلب سابق.",
+                false
+            );
+
+            deleteButton.disabled = false;
+
             return;
         }
 
         showCouponMessage("تم حذف الكوبون.");
+
         await loadCoupons();
     }
 });
