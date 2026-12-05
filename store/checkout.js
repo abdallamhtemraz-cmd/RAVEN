@@ -293,10 +293,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderCheckout();
 
-   setTimeout(() => {
-    window.location.href = "/";
-}, 2000);
-
     document
         .getElementById("checkoutForm")
         .addEventListener("submit", submitCheckout);
