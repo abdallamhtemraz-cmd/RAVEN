@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -58,7 +59,7 @@
                     <div class="form-grid">
 
                         <div class="form-group">
-                            <label>اسم المنتج</label>
+                            <label for="productName">اسم المنتج</label>
                             <input
                                 type="text"
                                 id="productName"
@@ -68,7 +69,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>السعر بالجنيه المصري</label>
+                            <label for="productPrice">السعر بالجنيه المصري</label>
                             <input
                                 type="number"
                                 id="productPrice"
@@ -79,7 +80,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>نسبة الخصم %</label>
+                            <label for="productDiscount">نسبة الخصم %</label>
                             <input
                                 type="number"
                                 id="productDiscount"
@@ -91,7 +92,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>المقاسات المتاحة</label>
+                            <label for="productSizes">المقاسات المتاحة</label>
                             <input
                                 type="text"
                                 id="productSizes"
@@ -101,7 +102,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>الألوان المتاحة</label>
+                            <label for="productColors">الألوان المتاحة</label>
                             <input
                                 type="text"
                                 id="productColors"
@@ -110,27 +111,77 @@
                             >
                         </div>
 
-                        <div class="form-group">
-                            <label>رابط الصورة الرئيسية</label>
-                            <input
-                                type="url"
-                                id="productImage"
-                                placeholder="https://..."
-                                required
-                            >
-                        </div>
+                        <!-- MAIN IMAGE -->
 
                         <div class="form-group full-width">
-                            <label>صور إضافية للمنتج (روابط)</label>
+                            <label for="productImageFile">
+                                الصورة الرئيسية للمنتج
+                            </label>
+
+                            <input
+                                type="file"
+                                id="productImageFile"
+                                accept="image/png,image/jpeg,image/webp"
+                            >
+
+                            <!-- رابط الصورة الذي سيستخدمه كود المنتجات -->
+                            <input
+                                type="hidden"
+                                id="productImage"
+                            >
+
+                            <div class="product-image-upload-preview">
+                                <img
+                                    id="productImagePreview"
+                                    src=""
+                                    alt="معاينة الصورة الرئيسية"
+                                    style="display:none;"
+                                >
+
+                                <p id="productImagePreviewMessage">
+                                    لم يتم اختيار صورة بعد.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- EXTRA IMAGES -->
+
+                        <div class="form-group full-width">
+                            <label for="productGalleryFiles">
+                                صور إضافية للمنتج
+                            </label>
+
+                            <input
+                                type="file"
+                                id="productGalleryFiles"
+                                accept="image/png,image/jpeg,image/webp"
+                                multiple
+                            >
+
+                            <p class="settings-description">
+                                يمكنك اختيار أكثر من صورة في نفس الوقت.
+                            </p>
+
+                            <div
+                                id="productGalleryPreview"
+                                class="product-gallery-upload-preview">
+                            </div>
+
+                            <!-- دعم الروابط القديمة مؤقتًا -->
                             <textarea
                                 id="productGallery"
-                                rows="4"
-                                placeholder="ضع كل رابط صورة في سطر منفصل"
+                                rows="3"
+                                placeholder="روابط الصور القديمة إن وجدت (اختياري)"
                             ></textarea>
                         </div>
 
+                        <!-- DESCRIPTION -->
+
                         <div class="form-group full-width">
-                            <label>وصف المنتج</label>
+                            <label for="productDescription">
+                                وصف المنتج
+                            </label>
+
                             <textarea
                                 id="productDescription"
                                 rows="4"
@@ -157,7 +208,7 @@
 
                     </div>
 
-                    <p id="productMessage"></p>
+                    <p id="productMessage" aria-live="polite"></p>
 
                 </form>
 
