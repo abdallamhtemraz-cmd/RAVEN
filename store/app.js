@@ -3,7 +3,7 @@
    RAVEN STORE | SUPABASE CONNECTION
 ===================================== */
 
-// ضع بيانات مشروع Supabase هنا
+// Supabase
 const SUPABASE_URL = "https://dlujuqatdgzyqnvvafqe.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_zUfVDrmSgD98ZcPOh03AYA_SSoW8OXf";
 
@@ -88,6 +88,7 @@ function createProductCard(product) {
     image.loading = "lazy";
 
     image.onerror = () => {
+        image.onerror = null;
         image.src = "assets/placeholder.jpg";
     };
 
@@ -244,35 +245,64 @@ async function loadProducts() {
 }
 
 // =====================================
-// LOAD HERO IMAGE
+// LOAD WEBSITE SETTINGS
 // =====================================
 
 async function loadHeroImage() {
     try {
         const { data, error } = await db
             .from("site_settings")
-            .select("hero_image_url")
+            .select("hero_image_url, brand_logo_url")
             .eq("id", 1)
-            .single();
+            .maybeSingle();
 
         if (error) {
             throw error;
         }
 
-        if (data && data.hero_image_url) {
-            document.querySelector(".hero").style.backgroundImage =
-                `linear-gradient(90deg, #080808 0%, rgba(8,8,8,0.85) 40%, rgba(8,8,8,0.15) 100%), url("${data.hero_image_url}")`;
+        if (!data) {
+            return;
+        }
+
+        // HERO BACKGROUND
+        const hero = document.querySelector(".hero");
+
+        if (hero && data.hero_image_url) {
+            const imageUrl = data.hero_image_url
+                .replace(/"/g, '\\"');
+
+            hero.style.backgroundImage =
+                `linear-gradient(90deg, #080808 0%, rgba(8,8,8,0.85) 40%, rgba(8,8,8,0.15) 100%), url("${imageUrl}")`;
+        }
+
+        // BRAND LOGO
+        const navbarLogo =
+            document.querySelector(".navbar .logo");
+
+        if (navbarLogo && data.brand_logo_url) {
+            const logoImage = document.createElement("img");
+
+            logoImage.src = data.brand_logo_url;
+            logoImage.alt = "RAVEN";
+            logoImage.className = "raven-brand-logo";
+
+            logoImage.onerror = function() {
+                this.remove();
+                navbarLogo.textContent = "RAVEN";
+            };
+
+            navbarLogo.innerHTML = "";
+            navbarLogo.appendChild(logoImage);
         }
 
     } catch (error) {
-        console.error("Hero image error:", error);
+        console.error("Website Settings Error:", error);
     }
 }
 
 // =====================================
 // INIT
 // =====================================
-
 
 document.addEventListener("DOMContentLoaded", () => {
     updateCartCount();
