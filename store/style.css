@@ -611,3 +611,17 @@ button {
 @media (max-width: 600px) and (orientation: landscape) {
     .hero { min-height: 560px; background-size: auto 560px; }
 }
+
+
+/* RAVEN COLLECTION TOOLS, SKELETONS & MOTION POLISH */
+.collection-tools{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(145px,.8fr) minmax(145px,.8fr);gap:12px;margin:0 0 26px}
+.collection-tools input,.collection-tools select{width:100%;min-height:48px;background:#111;border:1px solid #2b2b2b;border-radius:2px;color:#e9e9e9;padding:0 14px;font:600 10px Montserrat,sans-serif;letter-spacing:1.2px;outline:none;transition:border-color .2s,background .2s}
+.collection-tools input:focus,.collection-tools select:focus{border-color:#c5a46d;background:#151515}.collection-tools input::placeholder{color:#777}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.product-skeleton{overflow:hidden;background:#111;border:1px solid #222;padding:0 0 18px}.skeleton-image,.skeleton-line,.skeleton-button{background:linear-gradient(100deg,#151515 20%,#252525 38%,#151515 56%);background-size:220% 100%;animation:ravenShimmer 1.35s ease-in-out infinite}.skeleton-image{aspect-ratio:3/4;width:100%}.skeleton-line{height:12px;margin:18px 16px 0;border-radius:2px}.skeleton-line.short{width:45%;margin-top:10px}.skeleton-button{height:42px;margin:20px 16px 0}
+@keyframes ravenShimmer{to{background-position-x:-220%}}
+.collection-empty{border:1px solid #252525;padding:48px 20px;text-align:center}
+body{animation:ravenPageEnter .35s ease both}@keyframes ravenPageEnter{from{opacity:.75}to{opacity:1}}
+a,button{transition-property:color,background,border-color,transform,opacity;transition-duration:.22s;transition-timing-function:ease}
+@media(max-width:700px){.collection-tools{grid-template-columns:1fr 1fr}.collection-search{grid-column:1/-1}.collection-tools input,.collection-tools select{min-height:44px;font-size:9px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
