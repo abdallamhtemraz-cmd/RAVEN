@@ -40,7 +40,7 @@ if (generateRandomCouponBtn) {
             alphabet[value % alphabet.length]
         ).join("");
 
-        document.getElementById("couponCode").value = `RAVEN-${randomCode}`;
+        document.getElementById("couponCode").value = randomCode;
         document.getElementById("couponCode").focus();
         showCouponMessage("اتولد كود عشوائي. تقدر تعدله بنفسك قبل إنشاء الكوبون.");
     });
