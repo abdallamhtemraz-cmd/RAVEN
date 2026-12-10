@@ -153,13 +153,14 @@ async function loadProductDetails() {
 
         const sizeGuide = document.createElement("button"); sizeGuide.type = "button"; sizeGuide.className = "size-guide-trigger"; sizeGuide.textContent = "SIZE GUIDE"; sizeGuide.onclick = openRavenSizeGuide; information.appendChild(sizeGuide);
         const stock = document.createElement("p"); stock.className = "product-stock-status";
-        if (product.stock_quantity !== undefined && product.stock_quantity !== null) { const amount = Number(product.stock_quantity); stock.textContent = amount <= 0 ? "OUT OF STOCK" : amount <= 5 ? "LOW STOCK — " + amount + " LEFT" : "IN STOCK"; stock.classList.add(amount <= 0 ? "out-of-stock" : amount <= 5 ? "low-stock" : "in-stock"); addButton.disabled = amount <= 0; } else { stock.textContent = "AVAILABLE TO ORDER"; stock.classList.add("in-stock"); }
+        if (product.stock_quantity !== undefined && product.stock_quantity !== null) { const amount = Number(product.stock_quantity); stock.textContent = amount <= 0 ? "OUT OF STOCK" : amount <= 5 ? "LOW STOCK — " + amount + " LEFT" : "IN STOCK"; stock.classList.add(amount <= 0 ? "out-of-stock" : amount <= 5 ? "low-stock" : "in-stock");  } else { stock.textContent = "AVAILABLE TO ORDER"; stock.classList.add("in-stock"); }
         information.appendChild(stock);
 
         const addButton = document.createElement("button");
 
         addButton.className = "details-add-cart";
         addButton.textContent = "ADD TO CART";
+        if (stock.classList.contains("out-of-stock")) addButton.disabled = true;
 
         addButton.onclick = () => {
             addToCart(product);
@@ -211,5 +212,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function openRavenSizeGuide() {
- let modal=document.getElementById("ravenSizeGuide"); if(!modal){modal=document.createElement("div");modal.id="ravenSizeGuide";modal.className="raven-modal";modal.innerHTML='<div class="raven-modal-panel raven-size-panel" role="dialog" aria-modal="true" aria-label="Size guide"><button class="raven-modal-close" type="button" aria-label="Close">×</button><h2>RAVEN SIZE GUIDE</h2><p>Measurements are approximate. For a relaxed fit, consider sizing up.</p><table><thead><tr><th>Size</th><th>Chest (cm)</th><th>Length (cm)</th></tr></thead><tbody><tr><td>S</td><td>52</td><td>66</td></tr><tr><td>M</td><td>55</td><td>69</td></tr><tr><td>L</td><td>58</td><td>72</td></tr></tbody></table></div>';document.body.appendChild(modal);modal.addEventListener("click",event=>{if(event.target===modal||event.target.closest(".raven-modal-close"))modal.classList.remove("is-open")});document.addEventListener("keydown",event=>{if(event.key==="Escape")modal.classList.remove("is-open")});} modal.classList.add("is-open");
+ let modal=document.getElementById("ravenSizeGuide"); if(!modal){modal=document.createElement("div");modal.id="ravenSizeGuide";modal.className="raven-modal";modal.innerHTML='<div class="raven-modal-panel raven-size-panel" role="dialog" aria-modal="true" aria-label="Size guide"><button class="raven-modal-close" type="button" aria-label="Close">×</button><h2>RAVEN SIZE GUIDE</h2><p>Indicative measurements only; actual garment measurements may vary. Contact support to confirm your fit.</p><table><thead><tr><th>Size</th><th>Chest width, flat (cm)</th><th>Length (cm)</th></tr></thead><tbody><tr><td>S</td><td>52</td><td>66</td></tr><tr><td>M</td><td>55</td><td>69</td></tr><tr><td>L</td><td>58</td><td>72</td></tr></tbody></table></div>';document.body.appendChild(modal);modal.addEventListener("click",event=>{if(event.target===modal||event.target.closest(".raven-modal-close"))modal.classList.remove("is-open")});document.addEventListener("keydown",event=>{if(event.key==="Escape")modal.classList.remove("is-open")});} modal.classList.add("is-open");
 }
