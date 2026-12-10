@@ -233,6 +233,7 @@ async function applyCoupon() {
 
         if (!coupon) {
             appliedCoupon = null;
+            syncAppliedCouponUI();
 
             message.textContent = "Invalid or expired coupon.";
             message.style.color = "#ff6666";
@@ -247,6 +248,7 @@ async function applyCoupon() {
             coupon.usage_count >= (coupon.max_uses || 1)
         ) {
             appliedCoupon = null;
+            syncAppliedCouponUI();
 
             message.textContent = "This coupon has already been used.";
             message.style.color = "#ff6666";
@@ -256,18 +258,19 @@ async function applyCoupon() {
             return;
         }
 
+        // Only one discount can be active: the latest valid code replaces the prior one.
         appliedCoupon = {
             code: coupon.code,
             discount_percent: coupon.discount_percent,
             coupon_type: coupon.coupon_type
         };
 
-        message.textContent =
-            `${coupon.discount_percent}% discount applied!`;
-
-        message.style.color = "#aaaaaa";
+        input.value = coupon.code;
+        message.textContent = coupon.discount_percent + "% discount applied. Tap × to remove or enter another code to replace it.";
+        message.style.color = "#c5a46d";
 
         updateSummary();
+        syncAppliedCouponUI();
 
     } catch (error) {
         console.error("Coupon error:", error);
@@ -279,6 +282,41 @@ async function applyCoupon() {
     }
 }
 
+// =====================================
+// APPLIED COUPON UI / REMOVE
+// =====================================
+function syncAppliedCouponUI() {
+    const bar = document.getElementById("appliedCouponBar");
+    const label = document.getElementById("appliedCouponLabel");
+    const input = document.getElementById("couponInput");
+    if (!bar || !label) return;
+
+    if (appliedCoupon) {
+        bar.hidden = false;
+        label.textContent = appliedCoupon.code + " — " + appliedCoupon.discount_percent + "% OFF";
+        if (input) input.value = appliedCoupon.code;
+    } else {
+        bar.hidden = true;
+        label.textContent = "";
+    }
+}
+
+function removeAppliedCoupon() {
+    appliedCoupon = null;
+    localStorage.removeItem("raven_coupon");
+
+    const input = document.getElementById("couponInput");
+    const message = document.getElementById("couponMessage");
+    if (input) input.value = "";
+
+    if (message) {
+        message.textContent = "Discount removed. You can enter a different code.";
+        message.style.color = "#aaa";
+    }
+
+    syncAppliedCouponUI();
+    updateSummary();
+}
 // =====================================
 // CHECKOUT
 // =====================================
@@ -317,4 +355,21 @@ document.addEventListener("DOMContentLoaded", () => {
     document
         .getElementById("checkoutBtn")
         .addEventListener("click", goToCheckout);
+
+    const removeCouponBtn = document.getElementById("removeCouponBtn");
+    if (removeCouponBtn) {
+        removeCouponBtn.addEventListener("click", removeAppliedCoupon);
+    }
+
+    // Restore the previously applied coupon and its UI.
+    const savedCoupon = localStorage.getItem("raven_coupon");
+    if (savedCoupon) {
+        try {
+            appliedCoupon = JSON.parse(savedCoupon);
+            syncAppliedCouponUI();
+            updateSummary();
+        } catch {
+            localStorage.removeItem("raven_coupon");
+        }
+    }
 });
