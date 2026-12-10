@@ -147,6 +147,12 @@
         </p>
     </div>
 
+    <div class="collection-tools" aria-label="Collection filters">
+        <label class="collection-search"><span class="sr-only">Search products</span><input id="productSearch" type="search" placeholder="SEARCH THE COLLECTION..." autocomplete="off"></label>
+        <label class="collection-filter"><span class="sr-only">Filter by price</span><select id="priceFilter"><option value="all">ALL PRICES</option><option value="under1000">UNDER 1,000 EGP</option><option value="1000to2000">1,000–2,000 EGP</option><option value="over2000">OVER 2,000 EGP</option></select></label>
+        <label class="collection-filter"><span class="sr-only">Sort products</span><select id="productSort"><option value="newest">SORT: NEWEST</option><option value="priceLow">PRICE: LOW TO HIGH</option><option value="priceHigh">PRICE: HIGH TO LOW</option><option value="name">NAME: A–Z</option></select></label>
+    </div>
+
     <div class="products-grid" id="productsGrid">
         <div class="loading">
             LOADING COLLECTION...
