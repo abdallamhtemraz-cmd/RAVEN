@@ -61,16 +61,16 @@
                     <label for="couponInput">DISCOUNT CODE</label>
 
                     <div class="coupon-input-row">
-                        <input
-                            type="text"
-                            id="couponInput"
-                            placeholder="Enter your code"
-                        >
-
+                        <input type="text" id="couponInput" placeholder="Enter your code" autocomplete="off" aria-label="Discount code">
                         <button id="applyCouponBtn">APPLY</button>
                     </div>
 
-                    <p id="couponMessage"></p>
+                    <div id="appliedCouponBar" class="applied-coupon-bar" hidden>
+                        <span id="appliedCouponLabel"></span>
+                        <button type="button" id="removeCouponBtn" aria-label="Remove applied discount" title="Remove discount">×</button>
+                    </div>
+
+                    <p id="couponMessage" aria-live="polite"></p>
                 </div>
 
                 <div class="summary-row discount-row">
