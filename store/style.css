@@ -529,3 +529,20 @@ button {
         max-width: 140px;
     }
 }
+
+
+/* RAVEN PREMIUM UPDATE | CINEMATIC HERO + REFINED PRODUCT CARDS */
+.hero{isolation:isolate;background-color:#090909;background-position:center right}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 72% 48%,rgba(255,255,255,.055),transparent 42%),linear-gradient(90deg,rgba(5,5,5,.98) 0%,rgba(5,5,5,.78) 36%,rgba(5,5,5,.16) 78%,rgba(5,5,5,.34) 100%)}
+.hero-overlay{z-index:1;pointer-events:none}.hero-content,.hero-bottom{z-index:2}
+.hero-subtitle{display:inline-flex;align-items:center;gap:12px}.hero-subtitle::before{content:"";width:28px;height:1px;background:#c5a46d}
+.hero h1 span{color:#c5a46d;text-shadow:0 10px 45px rgba(197,164,109,.12)}
+.hero-btn{border:1px solid rgba(255,255,255,.78);box-shadow:0 12px 35px rgba(0,0,0,.22)}.hero-btn:hover{background:#c5a46d;border-color:#c5a46d}
+.products-grid{gap:20px}.product-card{background:#111;border:1px solid rgba(255,255,255,.055);border-radius:3px;animation:fadeUp .55s ease both}
+.product-card:hover{border-color:rgba(197,164,109,.38);box-shadow:0 18px 45px rgba(0,0,0,.24);transform:translateY(-5px)}
+.product-image{aspect-ratio:3/4;height:auto;object-fit:contain;padding:8px;background:linear-gradient(145deg,#1b1b1b,#101010)}.product-card:hover .product-image{transform:scale(1.025)}
+.product-info{background:linear-gradient(180deg,#141414,#101010);padding:17px 18px 18px}.product-name{min-height:2.6em;line-height:1.4;letter-spacing:.15px}
+.product-price{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#f2f2f2;font-weight:600}.old-price{margin-right:0;font-size:11px;color:#777;font-weight:400}
+.discount-badge{background:#c5a46d;color:#0b0b0b;border-radius:2px;padding:7px 9px}.add-cart-btn{border-color:rgba(197,164,109,.5);border-radius:2px;padding:13px;font-weight:700}.add-cart-btn:hover{background:#c5a46d;border-color:#c5a46d;color:#080808}
+.sale-section{border-top:1px solid #1f1f1f;border-bottom:1px solid #1f1f1f}
+@media(max-width:600px){.hero::after{background:linear-gradient(90deg,rgba(5,5,5,.94),rgba(5,5,5,.52)),linear-gradient(0deg,rgba(5,5,5,.55),transparent 55%)}.product-image{padding:5px}.product-info{padding:12px}}
