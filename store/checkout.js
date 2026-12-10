@@ -168,8 +168,8 @@ function validateCheckout() {
     const name = nameField.value.trim();
     const phone = phoneField.value.trim();
     const address = addressField.value.trim();
-    const nameParts = name.split(/\\s+/).filter(Boolean);
-    const digits = phone.replace(/\\D/g, "");
+    const nameParts = name.split(/\s+/).filter(Boolean);
+    const digits = phone.replace(/\D/g, "");
 
     const invalidFields = [];
     const markInvalid = (field, invalid) => {
@@ -179,7 +179,7 @@ function validateCheckout() {
     };
 
     markInvalid(nameField, nameParts.length < 4);
-    markInvalid(phoneField, !/^[0-9+\\-\\s()]{11,15}$/.test(phone) || digits.length < 11 || digits.length > 15);
+    markInvalid(phoneField, !/^[0-9+\-\s()]{11,15}$/.test(phone) || digits.length < 11 || digits.length > 15);
     markInvalid(addressField, address.length < 10);
 
     const payment = document.querySelector('input[name="paymentMethod"]:checked');
