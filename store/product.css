@@ -160,3 +160,16 @@
         padding: 110px 5% 70px;
     }
 }
+
+
+/* RAVEN PREMIUM UPDATE | PRODUCT DETAIL PRESENTATION */
+.product-page{max-width:1600px;margin:0 auto}.back-link{display:inline-flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #2c2c2c}
+.product-details{gap:clamp(35px,6vw,90px)}.product-gallery{position:relative}
+.main-product-image{background:radial-gradient(ellipse at center,#222 0%,#111 68%);object-fit:contain;padding:clamp(8px,2vw,22px);border:1px solid rgba(255,255,255,.06);cursor:zoom-in;transition:filter .35s ease}.main-product-image:hover{filter:brightness(1.06)}
+.gallery-thumbnails{grid-template-columns:repeat(auto-fill,minmax(72px,100px))}.gallery-thumb{background:#151515;object-fit:contain;padding:5px;border-color:#292929}.gallery-thumb:hover,.gallery-thumb.active{border-color:#c5a46d;box-shadow:0 0 0 1px rgba(197,164,109,.14)}
+.product-information{padding:clamp(20px,3vw,40px);background:linear-gradient(145deg,#151515,#0d0d0d);border:1px solid #252525}
+.product-tag{display:inline-flex;align-items:center;gap:12px;color:#c5a46d;letter-spacing:3px}.product-tag::before{content:"";width:22px;height:1px;background:#c5a46d}
+.product-information h1{letter-spacing:-1px}.details-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;color:#f4f4f4;font-weight:700}.details-old-price{margin-right:0;color:#777}
+.details-discount{background:#c5a46d;border-radius:2px;margin-bottom:18px}.product-description{padding:20px 0;border-top:1px solid #292929;border-bottom:1px solid #292929}
+.details-add-cart{background:#c5a46d;border-radius:2px;letter-spacing:2px}.details-add-cart:hover{background:#dfbd83}.product-note{letter-spacing:1.5px;color:#777}
+@media(max-width:800px){.product-information{padding:22px}.main-product-image{padding:8px}}
