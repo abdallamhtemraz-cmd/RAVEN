@@ -47,7 +47,7 @@ function updateCartCount() {
 // PREMIUM TOAST NOTIFICATION
 // =====================================
 
-function showCartToast(productName) {
+function showCartToast(productName, toastTitle = "ADDED TO BAG") {
     let toast = document.getElementById("ravenCartToast");
 
     // Create toast if it doesn't exist
@@ -146,8 +146,10 @@ function showCartToast(productName) {
     }
 
     const message = toast.querySelector(".raven-toast-message");
+    const title = toast.querySelector(".raven-toast-content strong");
+    if (title) title.textContent = toastTitle;
 
-    message.textContent = `${productName} added to your bag`;
+    message.textContent = productName;
 
     // Reset hide timer
     clearTimeout(window.ravenToastTimer);
@@ -256,6 +258,23 @@ function createProductCard(product) {
     };
 
     info.appendChild(button);
+
+    const actions = document.createElement("div");
+    actions.className = "product-card-actions";
+    const quickView = document.createElement("button");
+    quickView.className = "quick-view-btn";
+    quickView.type = "button";
+    quickView.textContent = "QUICK VIEW";
+    quickView.onclick = () => openQuickView(product);
+    const wishlist = document.createElement("button");
+    wishlist.className = "wishlist-btn";
+    wishlist.type = "button";
+    wishlist.setAttribute("aria-label", "Add to wishlist");
+    wishlist.textContent = isInWishlist(product.id) ? "♥" : "♡";
+    wishlist.classList.toggle("is-saved", isInWishlist(product.id));
+    wishlist.onclick = () => toggleWishlist(product, wishlist);
+    actions.append(quickView, wishlist);
+    info.appendChild(actions);
 
     card.appendChild(info);
 
@@ -575,3 +594,72 @@ function animateProductToBag(productImage, product) {
         );
     };
 }
+
+
+// =====================================
+// RAVEN ENGAGEMENT FEATURES
+// =====================================
+const RAVEN_SUPPORT_PHONE = "201033163148";
+function readLocalList(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
+function isInWishlist(productId) { return readLocalList("raven_wishlist").some(item => String(item.id) === String(productId)); }
+function toggleWishlist(product, button) {
+    let saved = readLocalList("raven_wishlist");
+    const found = saved.some(item => String(item.id) === String(product.id));
+    saved = found ? saved.filter(item => String(item.id) !== String(product.id)) : [...saved, {id:product.id,name:product.name,image_url:product.image_url,price:product.price,is_sale:product.is_sale,discount_percent:product.discount_percent}];
+    localStorage.setItem("raven_wishlist", JSON.stringify(saved));
+    if (button) { button.textContent = found ? "♡" : "♥"; button.classList.toggle("is-saved", !found); button.setAttribute("aria-label", found ? "Add to wishlist" : "Remove from wishlist"); }
+    updateWishlistCount();
+    showCartToast(found ? "Removed from your wishlist" : "Saved to your wishlist", found ? "WISHLIST UPDATED" : "SAVED TO WISHLIST");
+}
+function updateWishlistCount() {
+    const el = document.getElementById("wishlistCount");
+    if (el) el.textContent = readLocalList("raven_wishlist").length;
+}
+function openQuickView(product) {
+    let modal = document.getElementById("ravenQuickView");
+    if (!modal) {
+        modal = document.createElement("div"); modal.id = "ravenQuickView"; modal.className = "raven-modal";
+        modal.innerHTML = '<div class="raven-modal-panel" role="dialog" aria-modal="true" aria-label="Quick product view"><button class="raven-modal-close" type="button" aria-label="Close">×</button><div class="raven-quick-view-content"></div></div>';
+        document.body.appendChild(modal);
+        modal.addEventListener("click", event => { if (event.target === modal || event.target.closest(".raven-modal-close")) modal.classList.remove("is-open"); });
+        document.addEventListener("keydown", event => { if (event.key === "Escape") modal.classList.remove("is-open"); });
+    }
+    const content = modal.querySelector(".raven-quick-view-content");
+    const price = getFinalPrice(product).toFixed(2);
+    content.innerHTML = "";
+    const image = document.createElement("img"); image.src = product.image_url; image.alt = product.name; image.loading = "lazy";
+    const info = document.createElement("div"); info.className = "quick-view-info";
+    const heading = document.createElement("h2"); heading.textContent = product.name;
+    const priceEl = document.createElement("p"); priceEl.className = "product-price"; priceEl.textContent = price + " EGP";
+    const desc = document.createElement("p"); desc.textContent = product.description || "Premium RAVEN streetwear.";
+    const add = document.createElement("button"); add.className = "add-cart-btn"; add.textContent = "ADD TO CART"; add.onclick = () => { addToCart(product); modal.classList.remove("is-open"); };
+    const details = document.createElement("a"); details.href = "product.html?id=" + encodeURIComponent(product.id); details.className = "quick-view-details"; details.textContent = "VIEW FULL DETAILS";
+    info.append(heading, priceEl, desc, add, details); content.append(image, info); modal.classList.add("is-open");
+}
+function injectWhatsAppSupport() {
+    if (window.location.pathname.endsWith("track-order.html")) return;
+    if (document.getElementById("ravenWhatsAppSupport")) return;
+    const link = document.createElement("a"); link.id = "ravenWhatsAppSupport"; link.href = "https://wa.me/" + RAVEN_SUPPORT_PHONE + "?text=" + encodeURIComponent("Hello RAVEN, I need help with the store."); link.target = "_blank"; link.rel = "noopener noreferrer"; link.setAttribute("aria-label", "Contact RAVEN support on WhatsApp"); link.textContent = "WhatsApp Support"; document.body.appendChild(link);
+}
+function initNewsletter() {
+    const form = document.getElementById("newsletterForm"); if (!form) return;
+    form.addEventListener("submit", event => { event.preventDefault(); const email = document.getElementById("newsletterEmail").value.trim().toLowerCase(); const list = readLocalList("raven_newsletter"); if (!list.includes(email)) list.push(email); localStorage.setItem("raven_newsletter", JSON.stringify(list)); const message = document.getElementById("newsletterMessage"); message.textContent = "Thanks! Your email is saved on this device."; message.style.color = "#c5a46d"; form.reset(); });
+}
+
+function openWishlist() {
+    let modal = document.getElementById("ravenWishlistModal");
+    if (!modal) {
+        modal = document.createElement("div"); modal.id = "ravenWishlistModal"; modal.className = "raven-modal";
+        modal.innerHTML = '<div class="raven-modal-panel raven-wishlist-panel" role="dialog" aria-modal="true" aria-label="Wishlist"><button class="raven-modal-close" type="button" aria-label="Close">×</button><h2>YOUR WISHLIST</h2><div class="raven-wishlist-items"></div></div>';
+        document.body.appendChild(modal);
+        modal.addEventListener("click", event => { if (event.target === modal || event.target.closest(".raven-modal-close")) modal.classList.remove("is-open"); });
+        document.addEventListener("keydown", event => { if (event.key === "Escape") modal.classList.remove("is-open"); });
+    }
+    const list = modal.querySelector(".raven-wishlist-items"); list.innerHTML = "";
+    const saved = readLocalList("raven_wishlist");
+    if (!saved.length) { const empty = document.createElement("p"); empty.textContent = "Your wishlist is empty. Save pieces you love with the heart button."; list.appendChild(empty); }
+    saved.forEach(item => { const row = document.createElement("a"); row.className = "raven-wishlist-row"; row.href = "product.html?id=" + encodeURIComponent(item.id); const img = document.createElement("img"); img.src = item.image_url; img.alt = item.name; const title = document.createElement("span"); title.textContent = item.name; const price = document.createElement("span"); price.textContent = getFinalPrice(item).toFixed(2) + " EGP"; row.append(img,title,price); list.appendChild(row); });
+    modal.classList.add("is-open");
+}
+document.addEventListener("DOMContentLoaded", () => { updateWishlistCount(); injectWhatsAppSupport(); initNewsletter(); const wishlistNav=document.getElementById("wishlistNav"); if(wishlistNav){wishlistNav.href="#wishlist";wishlistNav.addEventListener("click",event=>{event.preventDefault();openWishlist();});} });
+
