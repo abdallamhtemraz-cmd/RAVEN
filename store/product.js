@@ -190,7 +190,11 @@ async function loadProductDetails() {
         const recent = (() => { try { return JSON.parse(localStorage.getItem("raven_recently_viewed")) || []; } catch { return []; } })().filter(item => String(item.id) !== String(product.id)).slice(0,4);
         if (recent.length) { const section = document.createElement("section"); section.className = "recently-viewed"; const heading = document.createElement("h2"); heading.textContent = "Recently Viewed"; const grid = document.createElement("div"); grid.className = "recently-viewed-grid"; recent.forEach(item => { const link = document.createElement("a"); link.href = "product.html?id=" + encodeURIComponent(item.id); const img = document.createElement("img"); img.src = item.image_url; img.alt = item.name; img.loading = "lazy"; const title = document.createElement("span"); title.textContent = item.name; link.append(img,title); grid.appendChild(link); }); section.append(heading,grid); container.appendChild(section); }
 
-        document.title = `RAVEN | ${product.name}`;
+        document.title = "RAVEN | " + product.name + " | Premium Hoodie";
+        const seoDescription = (product.description || ("Shop " + product.name + " from RAVEN Egypt premium streetwear.")).replace(/\s+/g, " ").slice(0, 155);
+        let descriptionMeta = document.querySelector('meta[name="description"]'); if (!descriptionMeta) { descriptionMeta=document.createElement("meta"); descriptionMeta.name="description"; document.head.appendChild(descriptionMeta); } descriptionMeta.content=seoDescription;
+        let ogTitle = document.querySelector('meta[property="og:title"]'); if (!ogTitle) { ogTitle=document.createElement("meta"); ogTitle.setAttribute("property","og:title"); document.head.appendChild(ogTitle); } ogTitle.content=document.title;
+        let ogDescription = document.querySelector('meta[property="og:description"]'); if (!ogDescription) { ogDescription=document.createElement("meta"); ogDescription.setAttribute("property","og:description"); document.head.appendChild(ogDescription); } ogDescription.content=seoDescription;
 
     } catch (error) {
         console.error("Product details error:", error);
