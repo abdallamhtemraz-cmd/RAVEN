@@ -295,8 +295,47 @@ function addToCart(product, size = null) {
 }
 
 // =====================================
-// LOAD PRODUCTS
+// LOAD PRODUCTS + SEARCH / FILTER / SORT
 // =====================================
+
+let ravenProducts = [];
+
+function renderSkeleton(grid) {
+    if (!grid) return;
+    grid.innerHTML = "";
+    for (let i = 0; i < 4; i++) {
+        const skeleton = document.createElement("div");
+        skeleton.className = "product-skeleton";
+        skeleton.innerHTML = '<div class="skeleton-image"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-button"></div>';
+        grid.appendChild(skeleton);
+    }
+}
+
+function renderCollection() {
+    const grid = document.getElementById("productsGrid");
+    const search = (document.getElementById("productSearch")?.value || "").trim().toLowerCase();
+    const priceFilter = document.getElementById("priceFilter")?.value || "all";
+    const sort = document.getElementById("productSort")?.value || "newest";
+    let filtered = ravenProducts.filter(product => {
+        const haystack = `${product.name || ""} ${product.description || ""}`.toLowerCase();
+        const price = getFinalPrice(product);
+        const matchesSearch = haystack.includes(search);
+        const matchesPrice = priceFilter === "all" ||
+            (priceFilter === "under1000" && price < 1000) ||
+            (priceFilter === "1000to2000" && price >= 1000 && price <= 2000) ||
+            (priceFilter === "over2000" && price > 2000);
+        return matchesSearch && matchesPrice;
+    });
+    if (sort === "priceLow") filtered.sort((a,b) => getFinalPrice(a)-getFinalPrice(b));
+    if (sort === "priceHigh") filtered.sort((a,b) => getFinalPrice(b)-getFinalPrice(a));
+    if (sort === "name") filtered.sort((a,b) => String(a.name).localeCompare(String(b.name)));
+    grid.innerHTML = "";
+    if (!filtered.length) {
+        grid.innerHTML = '<p class="loading collection-empty">NO PRODUCTS MATCH YOUR SEARCH.</p>';
+        return;
+    }
+    filtered.forEach(product => grid.appendChild(createProductCard(product)));
+}
 
 async function loadProducts() {
     const productsGrid =
@@ -304,6 +343,9 @@ async function loadProducts() {
 
     const saleGrid =
         document.getElementById("saleGrid");
+
+    renderSkeleton(productsGrid);
+    renderSkeleton(saleGrid);
 
     try {
         const { data: products, error } = await db
@@ -318,6 +360,7 @@ async function loadProducts() {
 
         productsGrid.innerHTML = "";
         saleGrid.innerHTML = "";
+        ravenProducts = products || [];
 
         if (!products || products.length === 0) {
             productsGrid.innerHTML =
@@ -329,11 +372,7 @@ async function loadProducts() {
             return;
         }
 
-        products.forEach(product => {
-            productsGrid.appendChild(
-                createProductCard(product)
-            );
-        });
+        renderCollection();
 
         const saleProducts = products.filter(
             product =>
@@ -430,6 +469,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("productsGrid")) {
         loadProducts();
         loadHeroImage();
+        ["productSearch", "priceFilter", "productSort"].forEach(id => {
+            const control = document.getElementById(id);
+            if (control) control.addEventListener(id === "productSearch" ? "input" : "change", renderCollection);
+        });
     }
 }); 
 // =====================================
