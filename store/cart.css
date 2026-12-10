@@ -296,3 +296,8 @@
         padding: 20px;
     }
 }
+
+
+/* RAVEN PREMIUM UPDATE | COUPON REMOVE / REPLACE */
+.applied-coupon-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 12px;border:1px solid rgba(197,164,109,.32);background:rgba(197,164,109,.08);color:#c5a46d;font-size:11px;letter-spacing:.5px}.applied-coupon-bar[hidden]{display:none!important}
+#removeCouponBtn{flex:0 0 25px;width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(197,164,109,.45);border-radius:50%;background:transparent;color:#c5a46d;font-size:19px;line-height:1;cursor:pointer;transition:.2s ease}#removeCouponBtn:hover{background:#c5a46d;color:#080808}
