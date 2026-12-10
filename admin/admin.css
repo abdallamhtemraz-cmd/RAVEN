@@ -1178,3 +1178,30 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Pending orders count badge */
+.sidebar nav a[href="orders.html"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.pending-orders-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 50px;
+    background: #e32636;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    direction: ltr;
+    box-shadow: 0 0 0 3px rgba(227, 38, 54, 0.12);
+}
+.pending-orders-badge[hidden] { display: none !important; }

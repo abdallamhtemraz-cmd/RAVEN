@@ -237,3 +237,17 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Checkout validation feedback */
+.checkout-invalid,
+.form-group input.checkout-invalid,
+.form-group textarea.checkout-invalid,
+.checkout-item-info select.checkout-invalid {
+    border: 1px solid #ff3b3b !important;
+    box-shadow: 0 0 0 2px rgba(255, 59, 59, 0.14) !important;
+}
+.payment-card.checkout-invalid {
+    border-color: #ff3b3b !important;
+    box-shadow: 0 0 0 2px rgba(255, 59, 59, 0.14) !important;
+}

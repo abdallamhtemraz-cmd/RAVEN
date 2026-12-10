@@ -37,6 +37,38 @@
 
         <div class="checkout-layout">
 
+            <!-- ORDER SUMMARY -->
+            <aside class="checkout-summary">
+
+                <h2>YOUR ORDER</h2>
+
+                <div id="checkoutItems">
+                    <p class="loading">LOADING ORDER...</p>
+                </div>
+
+                <div class="checkout-summary-line">
+                    <span>Subtotal</span>
+                    <span id="checkoutSubtotal">0.00 EGP</span>
+                </div>
+
+                <div class="checkout-summary-line">
+                    <span>Discount</span>
+                    <span id="checkoutDiscount">0.00 EGP</span>
+                </div>
+
+                <div class="checkout-total">
+                    <span>TOTAL</span>
+                    <span id="checkoutTotal">0.00 EGP</span>
+                </div>
+
+                <p class="checkout-note">
+                    THANK YOU FOR CHOOSING RAVEN.
+                </p>
+
+            </aside>
+
+
+
             <!-- CUSTOMER FORM -->
             <section class="checkout-form-section">
 
@@ -52,8 +84,6 @@
                             id="customerName"
                             placeholder="Enter your full name"
                             autocomplete="name"
-                            required
-                            minlength="10"
                         >
                     </div>
 
@@ -65,9 +95,6 @@
                             id="customerPhone"
                             placeholder="01xxxxxxxxx"
                             autocomplete="tel"
-                            required
-                            minlength="11"
-                            maxlength="15"
                         >
                     </div>
 
@@ -79,8 +106,6 @@
                             placeholder="Governorate, city, street, building, floor, apartment..."
                             autocomplete="street-address"
                             rows="5"
-                            required
-                            minlength="10"
                         ></textarea>
                     </div>
 
@@ -132,36 +157,6 @@
                 </form>
 
             </section>
-
-            <!-- ORDER SUMMARY -->
-            <aside class="checkout-summary">
-
-                <h2>YOUR ORDER</h2>
-
-                <div id="checkoutItems">
-                    <p class="loading">LOADING ORDER...</p>
-                </div>
-
-                <div class="checkout-summary-line">
-                    <span>Subtotal</span>
-                    <span id="checkoutSubtotal">0.00 EGP</span>
-                </div>
-
-                <div class="checkout-summary-line">
-                    <span>Discount</span>
-                    <span id="checkoutDiscount">0.00 EGP</span>
-                </div>
-
-                <div class="checkout-total">
-                    <span>TOTAL</span>
-                    <span id="checkoutTotal">0.00 EGP</span>
-                </div>
-
-                <p class="checkout-note">
-                    THANK YOU FOR CHOOSING RAVEN.
-                </p>
-
-            </aside>
 
         </div>
 
