@@ -98,3 +98,49 @@ async function checkAdminSession() {
 
     return true;
 }
+
+
+/* Pending orders indicator on the sidebar across admin pages */
+async function refreshPendingOrdersBadge() {
+    const ordersLink = document.querySelector('.sidebar nav a[href="orders.html"]');
+    if (!ordersLink) return;
+
+    let badge = ordersLink.querySelector(".pending-orders-badge");
+    if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "pending-orders-badge";
+        badge.setAttribute("aria-label", "طلبات قيد المراجعة");
+        ordersLink.appendChild(badge);
+    }
+
+    try {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) {
+            badge.hidden = true;
+            return;
+        }
+        const { data: isAdmin, error: adminCheckError } = await db.rpc("is_admin");
+        if (adminCheckError || isAdmin !== true) {
+            badge.hidden = true;
+            return;
+        }
+
+        const { count, error } = await db
+            .from("orders")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "pending");
+
+        if (error) throw error;
+        const pendingCount = Number(count || 0);
+        badge.textContent = pendingCount > 99 ? "99+" : String(pendingCount);
+        badge.hidden = pendingCount === 0;
+    } catch (error) {
+        console.error("Pending orders badge error:", error);
+        badge.hidden = true;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    refreshPendingOrdersBadge();
+    window.setInterval(refreshPendingOrdersBadge, 30000);
+});
