@@ -196,6 +196,11 @@ async function loadProductDetails() {
         let descriptionMeta = document.querySelector('meta[name="description"]'); if (!descriptionMeta) { descriptionMeta=document.createElement("meta"); descriptionMeta.name="description"; document.head.appendChild(descriptionMeta); } descriptionMeta.content=seoDescription;
         let ogTitle = document.querySelector('meta[property="og:title"]'); if (!ogTitle) { ogTitle=document.createElement("meta"); ogTitle.setAttribute("property","og:title"); document.head.appendChild(ogTitle); } ogTitle.content=document.title;
         let ogDescription = document.querySelector('meta[property="og:description"]'); if (!ogDescription) { ogDescription=document.createElement("meta"); ogDescription.setAttribute("property","og:description"); document.head.appendChild(ogDescription); } ogDescription.content=seoDescription;
+        const productSchema = document.getElementById("ravenProductSchema") || document.createElement("script");
+        productSchema.id = "ravenProductSchema"; productSchema.type = "application/ld+json";
+        productSchema.textContent = JSON.stringify({"@context":"https://schema.org","@type":"Product","name":product.name,"description":seoDescription,"image":images,"brand":{"@type":"Brand","name":"RAVEN"},"offers":{"@type":"Offer","price":finalPrice.toFixed(2),"priceCurrency":"EGP","availability":product.stock_quantity !== undefined && Number(product.stock_quantity) <= 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock","url":window.location.href}});
+        document.head.appendChild(productSchema);
+
 
     } catch (error) {
         console.error("Product details error:", error);
