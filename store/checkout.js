@@ -312,6 +312,9 @@ async function submitCheckout(event) {
         // ORDER SUCCESS
         // =====================================
 
+        const returnedOrderId = data.order_id || (data.order && data.order.id) || data.id;
+        if (returnedOrderId) localStorage.setItem('raven_last_order', JSON.stringify({order_id:String(returnedOrderId),phone}));
+
         // Clear cart only after confirmed success
         localStorage.removeItem("raven_cart");
         localStorage.removeItem("raven_coupon");
