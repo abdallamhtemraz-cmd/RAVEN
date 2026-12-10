@@ -546,3 +546,68 @@ button {
 .discount-badge{background:#c5a46d;color:#0b0b0b;border-radius:2px;padding:7px 9px}.add-cart-btn{border-color:rgba(197,164,109,.5);border-radius:2px;padding:13px;font-weight:700}.add-cart-btn:hover{background:#c5a46d;border-color:#c5a46d;color:#080808}
 .sale-section{border-top:1px solid #1f1f1f;border-bottom:1px solid #1f1f1f}
 @media(max-width:600px){.hero::after{background:linear-gradient(90deg,rgba(5,5,5,.94),rgba(5,5,5,.52)),linear-gradient(0deg,rgba(5,5,5,.55),transparent 55%)}.product-image{padding:5px}.product-info{padding:12px}}
+
+
+/* RAVEN MOBILE HERO FIX | BETTER IMAGE CROP & SAFE LAYOUT */
+@media (max-width: 600px) {
+    .hero {
+        min-height: 100svh;
+        min-height: 100vh;
+        padding: 105px 6% 95px;
+        background-size: auto 100%;
+        background-position: 68% center;
+        background-repeat: no-repeat;
+    }
+    .hero::after {
+        background:
+            linear-gradient(90deg, rgba(5,5,5,.88) 0%, rgba(5,5,5,.58) 52%, rgba(5,5,5,.18) 100%),
+            linear-gradient(0deg, rgba(5,5,5,.76) 0%, transparent 38%, rgba(5,5,5,.18) 100%);
+    }
+    .hero-overlay {
+        background: linear-gradient(0deg, #080808 0%, transparent 18%, transparent 78%, #080808 100%);
+    }
+    .hero-content {
+        width: 100%;
+        max-width: 100%;
+        margin-top: 10px;
+    }
+    .hero-subtitle {
+        font-size: 9px;
+        letter-spacing: 3px;
+        margin-bottom: 18px;
+    }
+    .hero h1 {
+        font-size: clamp(54px, 15vw, 68px);
+        line-height: .96;
+        letter-spacing: -3px;
+    }
+    .hero-description {
+        max-width: 290px;
+        font-size: 12px;
+        line-height: 1.65;
+        margin: 22px 0;
+    }
+    .hero-btn {
+        gap: 18px;
+        padding: 16px 18px;
+        font-size: 10px;
+        letter-spacing: 1.4px;
+    }
+    .hero-bottom {
+        bottom: 22px;
+        left: 6%;
+        right: 6%;
+        font-size: 7px;
+        letter-spacing: 1.5px;
+        gap: 12px;
+    }
+}
+@media (max-width: 380px) {
+    .hero { background-position: 72% center; padding-left: 5%; padding-right: 5%; }
+    .hero h1 { font-size: 54px; }
+    .hero-subtitle { letter-spacing: 2px; }
+    .hero-btn { gap: 12px; padding: 15px 14px; }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+    .hero { min-height: 560px; background-size: auto 560px; }
+}
