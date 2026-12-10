@@ -47,7 +47,7 @@ function updateCartCount() {
 // PREMIUM TOAST NOTIFICATION
 // =====================================
 
-function showCartToast(productName) {
+function showCartToast(productName, toastTitle = "ADDED TO BAG") {
     let toast = document.getElementById("ravenCartToast");
 
     // Create toast if it doesn't exist
@@ -607,7 +607,7 @@ function toggleWishlist(product, button) {
     localStorage.setItem("raven_wishlist", JSON.stringify(saved));
     if (button) { button.textContent = found ? "♡" : "♥"; button.classList.toggle("is-saved", !found); button.setAttribute("aria-label", found ? "Add to wishlist" : "Remove from wishlist"); }
     updateWishlistCount();
-    showCartToast(found ? "Removed from wishlist" : "Saved to wishlist");
+    showCartToast(found ? "Removed from your wishlist" : "Saved to your wishlist", found ? "WISHLIST UPDATED" : "SAVED TO WISHLIST");
 }
 function updateWishlistCount() {
     const el = document.getElementById("wishlistCount");
