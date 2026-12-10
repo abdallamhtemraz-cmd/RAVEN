@@ -57,7 +57,7 @@ function renderCheckout() {
         const button = document.getElementById("placeOrderBtn");
 
         if (button) {
-            button.disabled = true;
+            button.disabled = false;
         }
 
         return;
