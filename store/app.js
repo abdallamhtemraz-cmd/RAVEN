@@ -642,4 +642,21 @@ function initNewsletter() {
     const form = document.getElementById("newsletterForm"); if (!form) return;
     form.addEventListener("submit", event => { event.preventDefault(); const email = document.getElementById("newsletterEmail").value.trim().toLowerCase(); const list = readLocalList("raven_newsletter"); if (!list.includes(email)) list.push(email); localStorage.setItem("raven_newsletter", JSON.stringify(list)); const message = document.getElementById("newsletterMessage"); message.textContent = "Thanks! Your email is saved on this device."; message.style.color = "#c5a46d"; form.reset(); });
 }
-document.addEventListener("DOMContentLoaded", () => { updateWishlistCount(); injectWhatsAppSupport(); initNewsletter(); });
+
+function openWishlist() {
+    let modal = document.getElementById("ravenWishlistModal");
+    if (!modal) {
+        modal = document.createElement("div"); modal.id = "ravenWishlistModal"; modal.className = "raven-modal";
+        modal.innerHTML = '<div class="raven-modal-panel raven-wishlist-panel" role="dialog" aria-modal="true" aria-label="Wishlist"><button class="raven-modal-close" type="button" aria-label="Close">×</button><h2>YOUR WISHLIST</h2><div class="raven-wishlist-items"></div></div>';
+        document.body.appendChild(modal);
+        modal.addEventListener("click", event => { if (event.target === modal || event.target.closest(".raven-modal-close")) modal.classList.remove("is-open"); });
+        document.addEventListener("keydown", event => { if (event.key === "Escape") modal.classList.remove("is-open"); });
+    }
+    const list = modal.querySelector(".raven-wishlist-items"); list.innerHTML = "";
+    const saved = readLocalList("raven_wishlist");
+    if (!saved.length) { const empty = document.createElement("p"); empty.textContent = "Your wishlist is empty. Save pieces you love with the heart button."; list.appendChild(empty); }
+    saved.forEach(item => { const row = document.createElement("a"); row.className = "raven-wishlist-row"; row.href = "product.html?id=" + encodeURIComponent(item.id); const img = document.createElement("img"); img.src = item.image_url; img.alt = item.name; const title = document.createElement("span"); title.textContent = item.name; const price = document.createElement("span"); price.textContent = getFinalPrice(item).toFixed(2) + " EGP"; row.append(img,title,price); list.appendChild(row); });
+    modal.classList.add("is-open");
+}
+document.addEventListener("DOMContentLoaded", () => { updateWishlistCount(); injectWhatsAppSupport(); initNewsletter(); const wishlistNav=document.getElementById("wishlistNav"); if(wishlistNav){wishlistNav.href="#wishlist";wishlistNav.addEventListener("click",event=>{event.preventDefault();openWishlist();});} });
+
