@@ -91,7 +91,8 @@ function renderCheckout() {
         sizeSelect.style.padding = "8px";
         sizeSelect.style.background = "#111";
         sizeSelect.style.color = "#fff";
-        sizeSelect.style.border = "1px solid #444";
+        sizeSelect.style.border = item.size ? "1px solid #444" : "1px solid #444";
+        sizeSelect.classList.toggle("checkout-invalid", !["S", "M", "L"].includes(item.size));
         sizeSelect.style.borderRadius = "6px";
 
         const sizePlaceholder = document.createElement("option");
@@ -109,6 +110,7 @@ function renderCheckout() {
         sizeSelect.value = ["S", "M", "L"].includes(item.size) ? item.size : "";
         sizeSelect.addEventListener("change", () => {
             item.size = sizeSelect.value || null;
+            sizeSelect.classList.toggle("checkout-invalid", !item.size);
             saveCart(checkoutCart);
             updatePlaceOrderButton();
             const checkoutMessage = document.getElementById("checkoutMessage");
@@ -149,8 +151,8 @@ function renderCheckout() {
 function updatePlaceOrderButton() {
     const button = document.getElementById("placeOrderBtn");
     if (!button) return;
-    button.disabled = checkoutCart.length === 0 ||
-        checkoutCart.some(item => !["S", "M", "L"].includes(item.size));
+    // Keep the submit button usable; validation highlights missing fields after click.
+    button.disabled = isSubmittingOrder;
 }
 
 // =====================================
@@ -158,77 +160,65 @@ function updatePlaceOrderButton() {
 // =====================================
 
 function validateCheckout() {
-    const name = document
-        .getElementById("customerName")
-        .value.trim();
-
-    const phone = document
-        .getElementById("customerPhone")
-        .value.trim();
-
-    const address = document
-        .getElementById("customerAddress")
-        .value.trim();
-
+    const nameField = document.getElementById("customerName");
+    const phoneField = document.getElementById("customerPhone");
+    const addressField = document.getElementById("customerAddress");
     const message = document.getElementById("checkoutMessage");
 
-    const nameParts = name.split(/\s+/).filter(Boolean);
+    const name = nameField.value.trim();
+    const phone = phoneField.value.trim();
+    const address = addressField.value.trim();
+    const nameParts = name.split(/\\s+/).filter(Boolean);
+    const digits = phone.replace(/\\D/g, "");
 
-    if (nameParts.length < 4) {
-        message.textContent =
-            "Please enter your full four-part name.";
+    const invalidFields = [];
+    const markInvalid = (field, invalid) => {
+        field.classList.toggle("checkout-invalid", invalid);
+        field.setAttribute("aria-invalid", invalid ? "true" : "false");
+        if (invalid) invalidFields.push(field);
+    };
 
+    markInvalid(nameField, nameParts.length < 4);
+    markInvalid(phoneField, !/^[0-9+\\-\\s()]{11,15}$/.test(phone) || digits.length < 11 || digits.length > 15);
+    markInvalid(addressField, address.length < 10);
+
+    const payment = document.querySelector('input[name="paymentMethod"]:checked');
+    const paymentCard = document.querySelector(".payment-option .payment-card");
+    if (!payment) {
+        if (paymentCard) {
+            paymentCard.classList.add("checkout-invalid");
+            invalidFields.push(paymentCard);
+        }
+    } else {
+        document.querySelectorAll(".payment-card").forEach(card => card.classList.remove("checkout-invalid"));
+    }
+
+    document.querySelectorAll("#checkoutItems select").forEach(select => {
+        const invalid = !["S", "M", "L"].includes(select.value);
+        select.classList.toggle("checkout-invalid", invalid);
+        select.setAttribute("aria-invalid", invalid ? "true" : "false");
+        if (invalid) invalidFields.push(select);
+    });
+
+    if (!checkoutCart.length) {
+        message.textContent = "Your shopping bag is empty.";
         message.style.color = "#ff6666";
-
+        message.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
     }
 
-    if (!/^[0-9+\-\s()]{11,15}$/.test(phone)) {
-        message.textContent =
-            "Please enter a valid phone number.";
-
+    if (invalidFields.length) {
+        message.textContent = "Please complete the highlighted fields and choose a size for every item.";
         message.style.color = "#ff6666";
-
+        const firstInvalid = invalidFields[0];
+        firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (typeof firstInvalid.focus === "function") {
+            setTimeout(() => firstInvalid.focus({ preventScroll: true }), 350);
+        }
         return false;
     }
 
-    const digits = phone.replace(/\D/g, "");
-
-    if (digits.length < 11 || digits.length > 15) {
-        message.textContent =
-            "Phone number must contain 11 to 15 digits.";
-
-        message.style.color = "#ff6666";
-
-        return false;
-    }
-
-    if (address.length < 10) {
-        message.textContent =
-            "Please enter your detailed address.";
-
-        message.style.color = "#ff6666";
-
-        return false;
-    }
-
-    if (checkoutCart.length === 0) {
-        message.textContent =
-            "Your shopping bag is empty.";
-
-        message.style.color = "#ff6666";
-
-        return false;
-    }
-
-    if (checkoutCart.some(item => !["S", "M", "L"].includes(item.size))) {
-        message.textContent =
-            "Please choose a size (S, M, or L) for every item.";
-
-        message.style.color = "#ff6666";
-        return false;
-    }
-
+    message.textContent = "";
     return true;
 }
 
