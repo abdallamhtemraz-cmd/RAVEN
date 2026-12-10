@@ -146,8 +146,10 @@ function showCartToast(productName, toastTitle = "ADDED TO BAG") {
     }
 
     const message = toast.querySelector(".raven-toast-message");
+    const title = toast.querySelector(".raven-toast-content strong");
+    if (title) title.textContent = toastTitle;
 
-    message.textContent = `${productName} added to your bag`;
+    message.textContent = productName;
 
     // Reset hide timer
     clearTimeout(window.ravenToastTimer);
@@ -635,6 +637,7 @@ function openQuickView(product) {
     info.append(heading, priceEl, desc, add, details); content.append(image, info); modal.classList.add("is-open");
 }
 function injectWhatsAppSupport() {
+    if (window.location.pathname.endsWith("track-order.html")) return;
     if (document.getElementById("ravenWhatsAppSupport")) return;
     const link = document.createElement("a"); link.id = "ravenWhatsAppSupport"; link.href = "https://wa.me/" + RAVEN_SUPPORT_PHONE + "?text=" + encodeURIComponent("Hello RAVEN, I need help with the store."); link.target = "_blank"; link.rel = "noopener noreferrer"; link.setAttribute("aria-label", "Contact RAVEN support on WhatsApp"); link.textContent = "WhatsApp Support"; document.body.appendChild(link);
 }
